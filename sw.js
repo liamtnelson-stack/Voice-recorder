@@ -1,7 +1,7 @@
-// Offline support: the app shell is cached so the recorder opens without internet.
-// Bump VERSION whenever you upload changed files.
-const VERSION = 'v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// Offline support: the app's files are cached so the recorder opens without internet.
+// App files are fetched fresh when online (so updates show up), and the cached copy is used offline.
+const VERSION = 'v2';
+const SHELL = ['./', './index.html', './config.js', './vendor/supabase-2.120.0.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,20 +18,21 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  // The page itself: try the network first so updates show up, fall back to the cached copy offline.
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+  const url = new URL(req.url);
+  const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (url.origin !== location.origin && !isFont) return;   // backend calls go straight to the network
+
+  if (isFont) {   // fonts: cached copy first
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res;
+    })));
     return;
   }
-  // Everything else (icons, fonts): cached copy first, then network, saving what it fetches.
+  // app files: network first, cache as fallback
+  const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-      return res;
-    }))
+    fetch(req)
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); } return res; })
+      .catch(() => caches.match(key, { ignoreSearch: true }))
   );
 });

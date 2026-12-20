@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Voice recorder</title>
 <meta name="theme-color" content="#2d2340">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,201 +16,249 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f4f2ee;--card:#fff;--ink:#1c1a20;--mute:#66606c;--line:#dcd7cf;--band:#2d2340;--bandInk:#fff;--rec:#d9392a;--ok:#1d7448;--acc:#5b3fa0;--warn:#fff3cd;--warnInk:#5c4400}
-@media(prefers-color-scheme:dark){:root{--bg:#141217;--card:#1f1c24;--ink:#f1eef4;--mute:#a9a3af;--line:#38323f;--band:#1d1629;--rec:#ff5a47;--ok:#4cb67f;--acc:#ad97f2;--warn:#3a3016;--warnInk:#f3dc9a}}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:#f4f2ee;--card:#fff;--ink:#1c1a20;--mute:#66606c;--line:#dcd7cf;--band:#2d2340;--bandInk:#fff;--rec:#d9392a;--ok:#1d7448;--acc:#5b3fa0;--accSoft:#ece6f8;--warn:#fff3cd;--warnInk:#5c4400;--sheetH:300px}
+@media(prefers-color-scheme:dark){:root{--bg:#141217;--card:#1f1c24;--ink:#f1eef4;--mute:#a9a3af;--line:#38323f;--band:#1d1629;--rec:#ff5a47;--ok:#4cb67f;--acc:#ad97f2;--accSoft:#2c2440;--warn:#3a3016;--warnInk:#f3dc9a}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font-size:17px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.keep{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
+.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.danger{color:var(--rec);border-color:var(--rec)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--band);color:var(--bandInk);padding:calc(14px + env(safe-area-inset-top)) 16px 0}
-header .row{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:22px;line-height:1.1}
-header .sess{font-size:15px;opacity:.85}
-.prog{max-width:720px;margin:10px auto 0;font-size:15px;opacity:.9}
-.bar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;width:0;background:#ffb4a8}
-nav{max-width:720px;margin:12px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-nav button{border:0;border-radius:0;background:none;color:var(--bandInk);opacity:.7;font-weight:700;font-size:15px;border-bottom:4px solid transparent;padding:10px 4px}
+header{background:var(--band);color:var(--bandInk);padding:calc(10px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:5}
+header .row{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:20px;line-height:1.1}
+.pill{min-height:36px;padding:4px 12px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex:none}
+.pill i{width:8px;height:8px;border-radius:50%;background:#bbb;flex:none}
+.pill.ok i{background:#5fd08f}.pill.up i{background:#ffd166}.pill.err i{background:#ff7b6b}.pill.join{background:#ffb4a8;color:#2d2340}.pill.join i{display:none}
+.sub{max-width:720px;margin:4px auto 0;font-size:14px;opacity:.85;display:flex;gap:10px;align-items:center}
+.sub .bar{flex:1;height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.sub .bar i{display:block;height:100%;width:0;background:#ffb4a8}
+nav{max-width:720px;margin:6px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;border-radius:0;background:none;color:var(--bandInk);opacity:.7;font-weight:700;font-size:15px;border-bottom:4px solid transparent;padding:8px 4px;min-height:44px}
 nav button.on{opacity:1;border-bottom-color:#ffb4a8}
 </style>
 <header>
-  <div class="row"><h1>Voice recorder</h1><span class="sess" id="sess"></span></div>
-  <div class="prog"><span id="stat">0 clips · 0 min recorded</span> — goal 60 min<div class="bar"><i id="statBar"></i></div></div>
+  <div class="row"><h1>Voice recorder</h1><button class="pill" id="pill"><i></i><span id="pillTxt">This phone</span></button></div>
+  <div class="sub"><span id="stat">0 clips · 0 min</span><span class="bar"><i id="statBar"></i></span><span>60 min goal</span></div>
   <nav>
-    <button data-tab="rec" class="on">Phrases</button>
+    <button data-tab="rec" class="on">Record</button>
     <button data-tab="free">Free talk</button>
-    <button data-tab="list">Edit list</button>
-    <button data-tab="lib">Export</button>
+    <button data-tab="list">Phrases</button>
+    <button data-tab="more">More</button>
   </nav>
 </header>
 
 <style>
-main{max-width:720px;margin:0 auto;padding:16px}
+main{max-width:720px;margin:0 auto;padding:12px 16px 24px}
 .tab{display:none}.tab.on{display:block}
-.banner{background:var(--warn);color:var(--warnInk);padding:12px 14px;border-radius:12px;margin-bottom:14px}
+#t-rec{padding-bottom:calc(var(--sheetH) + 16px)}
+.banner{background:var(--warn);color:var(--warnInk);padding:12px 14px;border-radius:12px;margin-bottom:12px}
 .banner .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.filter{display:flex;gap:10px;align-items:center;margin-bottom:12px}
-.filter label{font-weight:700;flex:none}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px}
-.prompt{min-height:210px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:8px}
-.pcat{font-size:14px;color:var(--mute)}
-.ptext{font-size:clamp(30px,8vw,46px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
-.ptakes{font-size:15px;color:var(--mute)}
-.ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 8px}
-.rec{width:132px;height:132px;border-radius:50%;border:0;background:var(--rec);color:#fff;font-size:22px;font-weight:700;box-shadow:0 6px 18px rgba(217,57,42,.35)}
-.rec.live{background:#222;color:#fff;animation:pulse 1.2s infinite}
-.rec.busy{opacity:.6}
-@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(217,57,42,.25)}}
-.meter{width:min(320px,90%);height:12px;border-radius:6px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
-.rtime{font-variant-numeric:tabular-nums;color:var(--mute)}
-.review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
-.keep{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
-.link{grid-column:1/-1;background:none;border:0;color:var(--acc);text-decoration:underline;min-height:44px}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
-.msg{min-height:1.5em;color:var(--rec);text-align:center;font-weight:700}
-.help{color:var(--mute);margin-top:0}
-textarea{min-height:110px;resize:vertical}
-#pedit{margin-top:10px;font-size:20px;min-height:80px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;font-size:15px;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.grp{font-size:13px;color:var(--mute);font-weight:700;margin:14px 0 4px}
+.prow{display:flex;width:100%;text-align:start;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 10px;min-height:58px;font-size:18px;line-height:1.3}
+.prow .t{flex:1;overflow-wrap:anywhere}
+.prow.sel{background:var(--accSoft);box-shadow:inset 4px 0 0 var(--acc);border-radius:10px}
+.prow.done .t{color:var(--mute)}
+.prow.flash{animation:flash .9s}
+@keyframes flash{30%{background:color-mix(in srgb,var(--ok) 25%,transparent)}}
+.dots{display:flex;gap:4px;flex:none;align-items:center;font-size:13px;color:var(--mute)}
+.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
 </style>
 <main>
-  <div class="banner" id="secure" hidden>The microphone only works when this page is opened from an <b>https://</b> address (or localhost). Host it on GitHub Pages or Netlify, then open that link on the phone.</div>
-  <div class="install" id="install" hidden>
+  <div class="banner" id="secure" hidden>The microphone only works when this page is opened from an <b>https://</b> address.</div>
+  <div class="banner" id="install" hidden>
     <span id="installTxt">Install this as an app before recording, so the recordings stay in the app.</span>
-    <button id="installBtn" class="keep" hidden>Install app</button>
-    <button id="installX">Not now</button>
+    <div class="btns"><button id="installBtn" class="keep" hidden>Install app</button><button id="installX">Not now</button></div>
   </div>
   <div class="banner" id="rest" hidden>He's been recording for <b id="restMin"></b> minutes. Tired speech is harder to learn from, so short sessions work best.
     <div class="btns"><button id="restBreak">Take a break</button><button id="restGo">Keep going</button></div>
   </div>
 
   <section id="t-rec" class="tab on">
-    <div class="filter"><label for="cat">Topic</label><select id="cat"></select></div>
-    <div class="card prompt">
-      <div class="pcat" id="pcat"></div>
-      <div class="ptext" id="ptext"></div>
-      <div class="ptakes" id="ptakes"></div>
-      <textarea id="pedit" hidden aria-label="What he actually said"></textarea>
-    </div>
-    <div class="ctl">
-      <button id="recBtn" class="rec">Record</button>
-      <div class="meter"><i id="lvl"></i></div>
-      <div id="recTime" class="rtime">0.0 s</div>
-    </div>
-    <div class="review" id="review" hidden>
-      <button id="play">Play</button>
-      <button id="redo">Redo</button>
-      <button id="keep" class="keep">Keep</button>
-      <button id="editTxt" class="link">He said something different — fix the text</button>
-    </div>
-    <p id="msg" class="msg"></p>
-    <div class="nav"><button id="prev">Back</button><button id="skip">Skip phrase</button></div>
+    <div class="chips" id="chips"></div>
+    <div id="plist"></div>
   </section>
 
+<style>
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1.5px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.12);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+#sheet .in{max-width:720px;margin:0 auto}
+.sh-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+#shText{font-size:clamp(26px,7vw,38px);line-height:1.15;font-weight:700;text-align:center;margin:6px 0 10px;overflow-wrap:anywhere;min-height:1.2em}
+.sh-ctl{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;justify-items:center}
+.nb{width:56px;height:56px;border-radius:50%;padding:0;font-size:28px;line-height:1}
+.rec{--lvl:0;width:100px;height:100px;border-radius:50%;border:0;background:var(--rec);color:#fff;font-size:19px;font-weight:700;box-shadow:0 0 0 calc(var(--lvl)*26px) color-mix(in srgb,var(--rec) 28%,transparent),0 6px 18px rgba(217,57,42,.3);transition:box-shadow .08s,background .2s}
+.rec.live{background:#222}
+.rec.wait{opacity:.6}
+.sh-status{min-height:52px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--mute);font-size:15px}
+.sh-status b{color:var(--ok)}
+.sh-status .bad{color:var(--rec);font-weight:700}
+.sh-status button{min-height:40px;padding:6px 14px;font-size:15px}
+.sh-status input{max-width:100%;font-size:18px}
+.fixrow{display:flex;gap:8px;width:100%}
+</style>
+  <div id="sheet" class="in-rec">
+    <div class="in">
+      <div class="sh-top"><span id="shCat"></span><span id="shCount"></span></div>
+      <div id="shText"></div>
+      <div class="sh-ctl">
+        <button class="nb" id="shPrev" aria-label="Previous phrase">‹</button>
+        <button class="rec" id="recBtn">Record</button>
+        <button class="nb" id="shNext" aria-label="Next phrase">›</button>
+      </div>
+      <div class="sh-status" id="shStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
+<style>
+.help{color:var(--mute);margin-top:0}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 8px}
+.rtime{font-variant-numeric:tabular-nums;color:var(--mute)}
+textarea{min-height:110px;resize:vertical}
+.btn3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.msg{min-height:1.5em;color:var(--rec);text-align:center;font-weight:700}
+</style>
   <section id="t-free" class="tab">
-    <p class="help">Let him talk naturally: about his day, a story, what he wants to eat. Keep each clip under 30 seconds, then type exactly what he said, word for word. Natural speech like this is the most valuable training data.</p>
+    <p class="help">Let him talk naturally: about his day, a story, what he wants to eat. Keep each clip under 30 seconds, then type exactly what he said, word for word. Natural speech is the most valuable training data.</p>
     <div class="ctl">
       <button id="fRec" class="rec">Record</button>
-      <div class="meter"><i id="fLvl"></i></div>
-      <div id="fTime" class="rtime">0.0 s</div>
+      <div id="fTime" class="rtime">Tap to start, tap again when he's done</div>
     </div>
     <div id="fReview" hidden>
       <textarea id="fText" placeholder="Type exactly what he said"></textarea>
-      <div class="review"><button id="fPlay">Play</button><button id="fDrop">Discard</button><button id="fSave" class="keep">Save</button></div>
+      <div class="btn3"><button id="fPlay">Play</button><button id="fDrop">Discard</button><button id="fSave" class="keep">Save</button></div>
     </div>
     <p id="fMsg" class="msg"></p>
   </section>
 
 <style>
-.add{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:18px}
+.add{display:grid;gap:8px;margin-bottom:14px}
 .add .two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-h2{font-size:20px;margin:22px 0 8px}
-h3{font-size:15px;color:var(--mute);margin:18px 0 6px;font-weight:700}
-.plist{list-style:none;margin:0;padding:0}
-.plist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.plist .t{flex:1;overflow-wrap:anywhere}
-.cnt{flex:none;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:3ch;text-align:end}
-.plist button{min-height:44px;padding:6px 12px;font-size:15px;flex:none}
-.danger{color:var(--rec);border-color:var(--rec)}
+h2{font-size:20px;margin:24px 0 8px}
+h3{font-size:14px;color:var(--mute);margin:18px 0 4px;font-weight:700}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.alist .t{flex:1;overflow-wrap:anywhere}
+.alist .t small{display:block;color:var(--mute);font-size:13px}
+.alist button{min-height:44px;padding:6px 12px;font-size:15px;flex:none}
+.alist input{flex:1}
+#clips li{flex-wrap:wrap}#clips .t{flex:1 1 100%}
+.cnt{flex:none;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 details{margin-top:8px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{background:var(--accSoft);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
 </style>
   <section id="t-list" class="tab">
-    <p class="help">These are the prompts he'll read or repeat. Swap in words he really uses: family names, favourite food, places, his own way of saying things.</p>
+    <p class="note" id="listNote">These are the prompts he'll say. Swap in words he really uses: family names, favourite food, places, his own way of saying things.</p>
     <div class="add">
       <label for="newP"><b>Add a phrase</b></label>
-      <input id="newP" placeholder="e.g. Nasaan si ...?">
-      <div class="two"><select id="newCat" aria-label="Topic"></select><button id="addP">Add</button></div>
+      <input id="newP" placeholder="e.g. Nasaan si ...?" enterkeyhint="done">
+      <div class="two"><select id="newCat" aria-label="Topic"></select><button id="addP" class="main">Add</button></div>
     </div>
     <details>
       <summary>Paste many at once</summary>
       <textarea id="bulk" placeholder="One phrase per line"></textarea>
       <button id="addBulk" style="margin-top:8px">Add all lines</button>
     </details>
-    <div id="plist"></div>
-    <button id="restore" style="margin-top:18px">Restore any deleted starter phrases</button>
+    <div id="alist"></div>
+    <button id="restore" style="margin-top:18px">Restore any removed starter phrases</button>
   </section>
 
 <style>
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.card p{margin:0 0 10px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .set label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
-.big{font-size:34px;font-weight:700;line-height:1.1}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
-.stats div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
-.stats span{font-size:14px;color:var(--mute)}
+.tgl{display:flex;align-items:center;gap:10px;font-weight:700;min-height:48px}
+.tgl input{width:24px;height:24px;flex:none}
 .exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
-.exp .main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}
-.install{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.clip .t small{display:block;color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--ink);margin-inline-start:4px}
+.tag.bad{background:var(--rec);color:#fff}
+.err{color:var(--rec);font-size:14px;overflow-wrap:anywhere}
 </style>
-  <section id="t-lib" class="tab">
-    <div class="stats">
-      <div><div class="big" id="sClips">0</div><span>clips</span></div>
-      <div><div class="big" id="sMin">0</div><span>minutes</span></div>
-      <div><div class="big" id="sNew">0</div><span>not exported yet</span></div>
+  <section id="t-more" class="tab">
+    <h2 style="margin-top:4px">Family group</h2>
+    <div class="card" id="famCard"></div>
+
+    <h2>Recording</h2>
+    <div class="set">
+      <div><label for="helper">Your name</label><input id="helper" placeholder="Who is helping him record"></div>
+      <div><label for="spk">Speaker</label><input id="spk" placeholder="e.g. Papa"></div>
+      <div><label for="takes">Recordings per phrase</label><input id="takes" type="number" min="1" max="6" inputmode="numeric"></div>
+      <div><label for="sil">Stop after silence (seconds)</label><input id="sil" type="number" min="1" max="5" step="0.5" inputmode="decimal"></div>
+      <div><label for="restM">Break reminder (minutes)</label><input id="restM" type="number" min="5" max="60" inputmode="numeric"></div>
     </div>
-    <div class="exp">
-      <button id="expNew" class="main">Export new clips (.zip)</button>
-      <button id="expAll">Export everything (.zip)</button>
-    </div>
+    <label class="tgl"><input type="checkbox" id="auto"> Stop recording by itself when he stops talking</label>
+
+    <h2>Recent recordings</h2>
+    <ul class="alist" id="clips"></ul>
+    <button id="more" hidden style="margin-top:10px">Show more</button>
+
+    <h2>Backup</h2>
+    <p class="help" id="expHelp">Download this phone's recordings as a zip: 16 kHz WAV clips plus a spreadsheet of what each one says.</p>
+    <div class="exp"><button id="expAll" class="main">Make backup zip</button></div>
     <div class="exp" id="expReady" hidden style="margin-top:10px">
       <button id="expShare" class="keep">Send to Drive / Messenger…</button>
       <a id="expDl" class="btnlink">Download zip</a>
     </div>
-    <p class="help" id="expMsg" style="margin-top:10px">Export after every session and keep the zip files somewhere safe, like Google Drive. Recordings live only on this phone, inside this app, and uninstalling it or clearing its data deletes them.</p>
-
-    <h2>Settings</h2>
-    <div class="set">
-      <div><label for="spk">Speaker name</label><input id="spk" placeholder="Used in the export file name"></div>
-      <div><label for="takes">Recordings per phrase</label><input id="takes" type="number" min="1" max="6" inputmode="numeric"></div>
-      <div><label for="restM">Break reminder (minutes)</label><input id="restM" type="number" min="5" max="60" inputmode="numeric"></div>
-    </div>
-
-    <h2>Recordings</h2>
-    <ul class="plist" id="clips"></ul>
-    <button id="more" hidden style="margin-top:10px">Show more</button>
-    <details style="margin-top:24px">
-      <summary>Delete all recordings</summary>
-      <p class="help">Only do this after you've exported and checked the zip.</p>
-      <button id="wipe" class="danger">Delete all recordings</button>
+    <p class="help" id="expMsg" style="margin-top:10px"></p>
+    <details style="margin-top:20px">
+      <summary>Remove recordings from this phone</summary>
+      <p class="help" id="wipeHelp"></p>
+      <button id="wipe" class="danger">Remove from this phone</button>
     </details>
   </section>
 </main>
 
+<style>
+#join{position:fixed;inset:0;z-index:20;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+#join .box{width:min(440px,100%);background:var(--card);color:var(--ink);border-radius:22px;padding:22px}
+#join h2{margin:0 0 6px;font-size:26px;line-height:1.15}
+#join label{display:block;font-weight:700;margin:14px 0 4px}
+#join .go{width:100%;margin-top:18px;min-height:54px;font-size:18px}
+#join .skip{width:100%;margin-top:8px;background:none;border:0;color:var(--acc);text-decoration:underline}
+#joinCode{text-transform:lowercase;letter-spacing:.08em;font-size:20px}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:min(92vw,480px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<div id="join" hidden>
+  <div class="box">
+    <h2>Record with the family</h2>
+    <p class="help">Everyone's recordings go to one shared place, so you can take turns helping him without repeating phrases.</p>
+    <label for="joinName">Your name</label>
+    <input id="joinName" autocomplete="given-name" placeholder="e.g. Ana">
+    <label for="joinCode">Family code</label>
+    <input id="joinCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8 letters and numbers">
+    <p class="msg" id="joinMsg"></p>
+    <button class="go main" id="joinGo">Join</button>
+    <button class="skip" id="joinSkip">Record on this phone only for now</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.0.js"></script>
 <script>
 {
-/* ---------- starter phrases (Tagalog) — edit freely in the "Edit list" tab ---------- */
-const CATS={needs:'Needs · Pangangailangan',body:'Body & feelings · Pakiramdam',answers:'Answers · Sagot',food:'Food · Pagkain',family:'Family & talk · Usapan',home:'Home & TV · Bahay',numbers:'Numbers & days · Bilang',long:'Longer sentences · Mahahaba',custom:'Added by you'};
+/* ================= starter phrases (Tagalog) ================= */
+const CATS={needs:'Needs · Pangangailangan',body:'Body & feelings · Pakiramdam',answers:'Answers · Sagot',food:'Food · Pagkain',family:'Family & talk · Usapan',home:'Home & TV · Bahay',numbers:'Numbers & days · Bilang',long:'Longer sentences · Mahahaba',custom:'Added by family'};
+const SHORT={needs:'Needs',body:'Body & feelings',answers:'Answers',food:'Food',family:'Family & talk',home:'Home & TV',numbers:'Numbers & days',long:'Longer',custom:'Added'};
 const STARTER={
 needs:['Nauuhaw ako.','Gusto ko ng tubig.','Gutom na ako.','Kailangan kong mag-CR.','Gusto kong umihi.','Kailangan kong dumumi.','Pakitulungan mo ako.','Tulungan mo akong tumayo.','Gusto kong humiga.','Gusto kong umupo.','Pakiayos ang unan ko.','Gusto kong maligo.','Pakipalitan ang damit ko.','Malamig, pakikuha ang kumot.','Mainit, pakibukas ang electric fan.','Pakipatay ang ilaw.','Pakibukas ang ilaw.','Inaantok na ako.','Gusto kong matulog.','Gusto kong lumabas.','Pakisara ang pinto.','Nasaan ang salamin ko?','Nasaan ang cellphone ko?','Pakiabot ang remote.','Kailangan ko ang gamot ko.','Oras na ba ng gamot ko?','Pakitawag ang doktor.','Gusto kong maglakad.','Pakihinaan ang TV.','Pakilakasan ang TV.'],
 body:['Masakit ang ulo ko.','Masakit ang tiyan ko.','Masakit ang likod ko.','Masakit ang dibdib ko.','Masakit dito.','Nahihilo ako.','Hindi ako makahinga.','Nasusuka ako.','Pagod na ako.','Okay lang ako.','Mabuti ang pakiramdam ko ngayon.','Hindi maganda ang pakiramdam ko.','Nilalamig ako.','Naiinitan ako.','Makati.','Namamanhid ang kamay ko.','Masaya ako.','Malungkot ako.','Naiinis ako.','Natatakot ako.','Salamat sa tulong mo.','Pasensya na.'],
@@ -221,59 +269,75 @@ home:['Gusto kong manood ng TV.','Ilipat mo ang channel.','Gusto kong makinig ng
 numbers:['Isa, dalawa, tatlo, apat, lima.','Anim, pito, walo, siyam, sampu.','Lunes, Martes, Miyerkules.','Huwebes, Biyernes, Sabado, Linggo.','Ngayon, bukas, kahapon.','Umaga, tanghali, hapon, gabi.'],
 long:['Kahapon, maaga akong nagising at nagkape sa labas.','Gusto kong pumunta sa simbahan sa Linggo.','Pakisabi sa kanila na okay lang ako at huwag silang mag-alala.','Mas gusto ko ang kape na walang asukal.','Medyo masakit ang balikat ko kapag itinataas ko ang kamay ko.','Gusto kong maglakad-lakad sa labas mamayang hapon kapag hindi na mainit.','Maganda ang panahon ngayon, hindi masyadong mainit.','Noong bata pa ako, mahilig akong maglaro sa labas kasama ang mga kaibigan ko.','Huwag mong kalimutang bumili ng tinapay at gatas mamaya.']
 };
-const starterList=()=>{const out=[];let i=0;for(const[cat,arr]of Object.entries(STARTER))for(const text of arr)out.push({id:'p'+String(++i).padStart(3,'0'),text,cat});return out;};
+const starterList=()=>{const out=[];let i=0;for(const[cat,arr]of Object.entries(STARTER))for(const text of arr)out.push({id:'p'+String(++i).padStart(3,'0'),text,cat});return out};
 
-/* ---------- helpers ---------- */
+/* ================= helpers ================= */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const txP=(stores,fn)=>new Promise((res,rej)=>{const t=db.transaction(stores,'readwrite');fn(t);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
-function twoStep(btn,label,fn){if(btn.dataset.arm){fn();return}btn.dataset.arm=1;const old=btn.textContent;btn.textContent=label;setTimeout(()=>{delete btn.dataset.arm;btn.textContent=old},3000)}
+function twoStep(btn,label,fn){if(btn.dataset.arm){fn();return}btn.dataset.arm=1;const old=btn.textContent;btn.textContent=label;setTimeout(()=>{delete btn.dataset.arm;if(btn.isConnected)btn.textContent=old},3000)}
+let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
+const ago=iso=>{const s=(Date.now()-new Date(iso))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return new Date(iso).toLocaleDateString()};
+const okd=r=>{if(r.error)throw r.error;return r.data};
 
-/* ---------- state ---------- */
-let db,meta=[],phrases=lsGet('sa_phrases',null)||starterList(),cur=null,filter='all',pending=null,fPending=null,hist=[],shown=40,sessStart=null,snoozeTo=0;
-const settings=Object.assign({speaker:'',takes:2,rest:15},lsGet('sa_settings',{}));
-const counts=new Map();
+/* ================= state ================= */
+let db,meta=[],phrases=lsGet('sa_phrases',null)||starterList(),remote=new Map(),counts=new Map();
+let sel=null,chip='todo',visible=[],lastSaved=null,statusT=0,shown=30,sessStart=null,snoozeTo=0,fPending=null;
+const settings=Object.assign({speaker:'',helper:'',takes:2,rest:15,auto:true,silence:2},lsGet('sa_settings',{}));
 const savePhrases=()=>lsSet('sa_phrases',phrases);
 const saveSettings=()=>lsSet('sa_settings',settings);
+const takesOf=id=>counts.get(id)||0;
 
-/* ---------- audio ---------- */
-const R={ctx:null,stream:null,src:null,proc:null,on:false,chunks:[],t0:0,timer:0,peak:0,ui:null};
-async function startRec(ui){
+/* ================= audio engine ================= */
+const R={ctx:null,stream:null,src:null,proc:null,on:false,stopping:false,chunks:[],n:0,t0:0,timer:0,peak:0,ui:null,floor:1,speech:0,last:-1,silent:0,auto:false};
+async function startRec(ui,auto){
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomic');
   R.ctx=R.ctx||new(window.AudioContext||window.webkitAudioContext)();
   await R.ctx.resume();
-  ui.btn.classList.add('busy');ui.btn.textContent='…';
+  ui.state('wait');
   R.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   R.src=R.ctx.createMediaStreamSource(R.stream);
   R.proc=R.ctx.createScriptProcessor(4096,1,1);
-  R.chunks=[];R.peak=0;R.ui=ui;
-  R.proc.onaudioprocess=e=>{if(!R.on)return;const d=e.inputBuffer.getChannelData(0);R.chunks.push(new Float32Array(d));let s=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);s+=d[i]*d[i];if(a>R.peak)R.peak=a}ui.lvl.style.width=Math.min(100,Math.sqrt(s/d.length)*600)+'%'};
+  Object.assign(R,{chunks:[],n:0,peak:0,floor:1,speech:0,last:-1,silent:0,ui,auto});
+  const sr=R.ctx.sampleRate;
+  R.proc.onaudioprocess=e=>{
+    if(!R.on)return;
+    const d=e.inputBuffer.getChannelData(0);R.chunks.push(new Float32Array(d));
+    let s=0;for(let i=0;i<d.length;i++){const a=d[i]<0?-d[i]:d[i];s+=d[i]*d[i];if(a>R.peak)R.peak=a}
+    const rms=Math.sqrt(s/d.length);R.n+=d.length;
+    R.floor=Math.min(R.floor,Math.max(rms,0.001));
+    if(rms>Math.max(0.012,R.floor*2.5)){R.speech++;R.last=R.n;R.silent=0}else if(R.speech>=3)R.silent+=d.length/sr;
+    ui.level(Math.min(1,rms*8));
+    if(R.auto&&R.speech>=3&&R.silent>=settings.silence)stopRec();
+  };
   R.src.connect(R.proc);R.proc.connect(R.ctx.destination);
-  R.on=true;R.t0=performance.now();
-  ui.btn.classList.remove('busy');ui.btn.classList.add('live');ui.btn.textContent='Stop';
-  R.timer=setInterval(()=>{const s=(performance.now()-R.t0)/1000;ui.time.textContent=s.toFixed(1)+' s';if(s>=29.5)stopRec()},100);
+  R.on=true;R.t0=performance.now();ui.state('on');
+  R.timer=setInterval(()=>{const s=(performance.now()-R.t0)/1000;ui.tick(s,R.speech>=3);if(s>=29.5)stopRec()},100);
   if(!sessStart)sessStart=Date.now();
 }
 async function stopRec(){
   if(!R.on||R.stopping)return;R.stopping=true;
-  const ui=R.ui;clearInterval(R.timer);ui.btn.classList.remove('live');ui.btn.textContent='Record';
-  await new Promise(r=>setTimeout(r,180));
+  const ui=R.ui;clearInterval(R.timer);ui.state('stopping');
+  await sleep(180);
   R.on=false;R.stopping=false;
   try{R.src.disconnect();R.proc.disconnect()}catch{}
-  R.stream.getTracks().forEach(t=>t.stop());R.stream=null;
-  ui.lvl.style.width='0%';
-  const n=R.chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(n);let o=0;
+  R.stream.getTracks().forEach(t=>t.stop());R.stream=null;ui.level(0);
+  const sr=R.ctx.sampleRate;let all=new Float32Array(R.n),o=0;
   for(const c of R.chunks){all.set(c,o);o+=c.length}R.chunks=[];
-  const f=await resample(all,R.ctx.sampleRate);
-  ui.done({f32:f,dur:f.length/16000,peak:R.peak});
+  const heard=R.speech>=3;
+  if(heard&&R.last>0)all=all.subarray(0,Math.min(all.length,R.last+Math.round(0.6*sr)));
+  const f=await resample(all,sr);
+  ui.state('idle');
+  ui.done({f32:f,dur:f.length/16000,peak:R.peak,heard});
 }
 async function resample(x,sr){
   if(sr===16000||!x.length)return x;
   try{
-    const oc=new OfflineAudioContext(1,Math.ceil(x.length*16000/sr),16000);
+    const oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(x.length*16000/sr)),16000);
     const b=oc.createBuffer(1,x.length,sr);b.copyToChannel(x,0);
     const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();
     return(await oc.startRendering()).getChannelData(0).slice();
@@ -292,22 +356,22 @@ function wav16(f){
 }
 let player=null;
 function playBuf(buf){try{player?.pause()}catch{}const url=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));player=new Audio(url);player.onended=()=>URL.revokeObjectURL(url);player.play().catch(()=>{})}
-function qualityNote(r){if(r.dur<0.4)return'Very short. Did it catch him?';if(r.peak<0.03)return'Very quiet. Hold the phone closer to him.';if(r.peak>0.99)return'Very loud. Hold the phone a bit further away.';return''}
+const tooWeak=r=>r.dur<0.4||r.peak<0.02;
+const levelNote=r=>r.peak<0.05?'A bit quiet. Hold the phone closer next time.':r.peak>0.99?'A bit loud. Hold the phone a little further away.':'';
 
-/* ---------- zip (stored, no compression) ---------- */
+/* ================= zip (stored) ================= */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 function makeZip(files){
   const enc=new TextEncoder(),parts=[],cen=[],d=new Date();let off=0;
   const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
   for(const f of files){
-    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
-    const h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
-    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
     parts.push(h.buffer,nm,f.data);
     const c=new DataView(new ArrayBuffer(46));
-    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
     c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
     cen.push(c.buffer,nm);off+=30+nm.length+sz;
   }
@@ -316,164 +380,384 @@ function makeZip(files){
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});
 }
 
-/* ---------- storage ---------- */
+/* ================= local storage of clips ================= */
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('speakassist',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('clips',{keyPath:'id'});d.createObjectStore('audio',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function recount(){counts.clear();for(const m of meta)if(m.phraseId)counts.set(m.phraseId,(counts.get(m.phraseId)||0)+1)}
+const putMeta=m=>txP(['clips'],t=>t.objectStore('clips').put(m));
+async function getWav(id){if(!db)return null;const r=await reqP(db.transaction('audio').objectStore('audio').get(id));return r?.wav||null}
+const toRow=m=>({id:m.id,phrase_id:m.phraseId||null,text:m.text,mode:m.mode,cat:m.cat,speaker:m.speaker||settings.speaker||'',recorder_name:m.helper||'',created_at:m.created,dur:m.dur,peak:m.peak,path:m.id+'.wav',status:m.status||'ok'});
+function allClips(){const all=new Map(remote);for(const m of meta)if(!all.has(m.id))all.set(m.id,Object.assign(toRow(m),{waiting:!m.synced}));return all}
+function recount(){counts.clear();for(const c of allClips().values())if(c.phrase_id&&c.status!=='bad')counts.set(c.phrase_id,(counts.get(c.phrase_id)||0)+1)}
 async function saveClip(r,text,mode,phraseId,cat){
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const m={id,file:`audio/${id}.wav`,text:text.trim().normalize('NFC'),mode,phraseId:phraseId||'',cat,speaker:settings.speaker||'',created:new Date().toISOString(),dur:Math.round(r.dur*100)/100,peak:Math.round(r.peak*1000)/1000,exported:false};
+  const m={id,file:`audio/${id}.wav`,text:text.trim().normalize('NFC'),mode,phraseId:phraseId||'',cat,speaker:settings.speaker||'',helper:helperName(),created:new Date().toISOString(),dur:Math.round(r.dur*100)/100,peak:Math.round(r.peak*1000)/1000,exported:false,synced:false,status:'ok'};
   const wav=wav16(r.f32);
   await txP(['clips','audio'],t=>{t.objectStore('clips').put(m);t.objectStore('audio').put({id,wav})});
-  meta.push(m);recount();renderStats();
+  meta.push(m);recount();
   navigator.storage?.persist?.().catch(()=>{});
+  scheduleSync();
+  return m;
 }
-async function getWav(id){const r=await reqP(db.transaction('audio').objectStore('audio').get(id));return r?.wav}
-async function delClip(id){await txP(['clips','audio'],t=>{t.objectStore('clips').delete(id);t.objectStore('audio').delete(id)});meta=meta.filter(m=>m.id!==id);recount();renderStats();renderClips()}
+async function deleteClip(id){
+  const m=meta.find(x=>x.id===id);
+  if(m){await txP(['clips','audio'],t=>{t.objectStore('clips').delete(id);t.objectStore('audio').delete(id)});meta=meta.filter(x=>x!==m)}
+  if(sb&&member&&(remote.has(id)||m?.synced)){
+    remote.delete(id);
+    try{okd(await sb.from('clips').delete().eq('id',id));okd(await sb.storage.from('clips').remove([id+'.wav']))}catch(e){toast('Removed here; the shared copy will be removed when back online.');pendingDeletes.add(id);lsSet('sa_pdel',[...pendingDeletes])}
+  }
+  recount();
+}
+async function updateClip(id,patch){
+  const m=meta.find(x=>x.id===id);
+  if(m){if('text'in patch)m.text=patch.text;if('mode'in patch)m.mode=patch.mode;if('status'in patch)m.status=patch.status;await putMeta(m)}
+  const r=remote.get(id);if(r)Object.assign(r,patch);
+  if(sb&&member&&(r||m?.synced)){try{okd(await sb.from('clips').update(patch).eq('id',id))}catch{toast('Saved here; will update the shared copy later.');if(m){m.synced=false;await putMeta(m)}}}
+  recount();
+}
+async function playClip(id){
+  const w=await getWav(id);if(w)return playBuf(w);
+  const c=remote.get(id);if(!c||!sb)return;
+  try{const b=okd(await sb.storage.from('clips').download(c.path));playBuf(await b.arrayBuffer())}catch{toast('Could not load that clip. Check the connection.')}
+}
 
-/* ---------- record tab ---------- */
-const pool=()=>phrases.filter(p=>filter==='all'||p.cat===filter);
-function pickNext(ex){
-  const ps=pool();if(!ps.length)return null;
-  const min=Math.min(...ps.map(p=>counts.get(p.id)||0));
-  let c=ps.filter(p=>(counts.get(p.id)||0)===min&&p.id!==ex);if(!c.length)c=ps.filter(p=>p.id!==ex);if(!c.length)return ps[0];
-  const ci=ps.findIndex(p=>p.id===ex);return c.find(p=>ps.indexOf(p)>ci)||c[0];
+/* ================= family sync ================= */
+const CFG=window.SA_CONFIG||{};
+const makeSB=window.__SB_MOCK__||(CFG.url&&CFG.key&&window.supabase?()=>window.supabase.createClient(CFG.url,CFG.key,{auth:{storageKey:'sa-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null);
+let sb=null;try{sb=makeSB?makeSB():null}catch{sb=null}
+let member=lsGet('sa_member',null),syncState='local',syncErr='',syncBusy=false,syncAgain=false,syncT=0,lastSync=0;
+const pendingDeletes=new Set(lsGet('sa_pdel',[]));
+const helperName=()=>member?.name||settings.helper||'';
+function scheduleSync(ms=1200){clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+function setSync(s,err=''){syncState=s;syncErr=err;renderPill();renderFam()}
+async function syncNow(){
+  if(!sb||!member)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;
+  try{
+    if(!navigator.onLine)throw Object.assign(new Error('offline'),{offline:true});
+    for(const id of[...pendingDeletes]){okd(await sb.from('clips').delete().eq('id',id));okd(await sb.storage.from('clips').remove([id+'.wav']));pendingDeletes.delete(id);lsSet('sa_pdel',[...pendingDeletes])}
+    const queue=meta.filter(m=>!m.synced).sort((a,b)=>a.created<b.created?-1:1);
+    for(let i=0;i<queue.length;i++){
+      const m=queue[i];setSync('up',`${queue.length-i}`);
+      const wav=await getWav(m.id);if(!wav||!meta.includes(m))continue;
+      okd(await sb.storage.from('clips').upload(m.id+'.wav',new Blob([wav],{type:'audio/wav'}),{upsert:true,contentType:'audio/wav'}));
+      if(!meta.includes(m)){await sb.storage.from('clips').remove([m.id+'.wav']);continue}
+      okd(await sb.from('clips').upsert(toRow(m)));
+      if(!meta.includes(m)){await sb.from('clips').delete().eq('id',m.id);await sb.storage.from('clips').remove([m.id+'.wav']);continue}
+      m.synced=true;await putMeta(m);
+    }
+    let ph=okd(await sb.from('phrases').select('id,text,cat,sort,active').order('sort'));
+    if(!ph.length){
+      okd(await sb.from('phrases').upsert(phrases.map((p,i)=>({id:p.id,text:p.text,cat:p.cat,sort:(i+1)*10,active:true}))));
+      ph=okd(await sb.from('phrases').select('id,text,cat,sort,active').order('sort'));
+    }
+    const before=phrases.map(p=>p.id+p.text).join('|');
+    phrases=ph.filter(p=>p.active).map(({id,text,cat,sort})=>({id,text,cat,sort}));savePhrases();
+    const rows=[];for(let from=0;;from+=1000){const d=okd(await sb.from('clips').select('id,phrase_id,text,mode,cat,speaker,recorder_name,created_at,dur,peak,path,status').order('created_at').range(from,from+999));rows.push(...d);if(d.length<1000)break}
+    remote=new Map(rows.map(r=>[r.id,r]));
+    const gone=meta.filter(m=>m.synced&&!remote.has(m.id));
+    if(gone.length){await txP(['clips','audio'],t=>{for(const m of gone){t.objectStore('clips').delete(m.id);t.objectStore('audio').delete(m.id)}});meta=meta.filter(m=>!gone.includes(m))}
+    for(const m of meta){const r=remote.get(m.id);if(r){m.status=r.status;m.text=r.text}}
+    lastSync=Date.now();
+    recount();
+    if(before!==phrases.map(p=>p.id+p.text).join('|'))computeVisible(true);
+    setSync('ok');
+  }catch(e){setSync(e.offline||!navigator.onLine?'offline':'err',e.message||String(e))}
+  syncBusy=false;recount();renderAll();
+  if(syncAgain){syncAgain=false;scheduleSync(400)}
 }
-function showPhrase(p){
-  cur=p;pending=null;$('#review').hidden=true;$('#pedit').hidden=true;$('#msg').textContent='';$('#recTime').textContent='0.0 s';
-  if(!p){$('#ptext').textContent='No phrases in this topic.';$('#pcat').textContent='';$('#ptakes').textContent='';return}
-  $('#pcat').textContent=CATS[p.cat]||p.cat;$('#ptext').textContent=p.text;
-  const n=counts.get(p.id)||0;$('#ptakes').textContent=n?`Recorded ${n} time${n>1?'s':''} (target ${settings.takes})`:'Not recorded yet';
+async function joinFamily(name,code){
+  const s=okd(await sb.auth.getSession());
+  if(!s?.session)okd(await sb.auth.signInAnonymously());
+  const ok=okd(await sb.rpc('join_family',{code,display_name:name}));
+  if(!ok)return false;
+  member={name};lsSet('sa_member',member);lsSet('sa_localOnly',false);
+  settings.helper=name;saveSettings();
+  return true;
 }
-function renderCatSelects(){
-  const used=[...new Set(phrases.map(p=>p.cat))];
-  $('#cat').innerHTML=`<option value="all">All topics (${phrases.length})</option>`+used.map(c=>`<option value="${esc(c)}">${esc(CATS[c]||c)} (${phrases.filter(p=>p.cat===c).length})</option>`).join('');
-  $('#cat').value=used.includes(filter)?filter:'all';filter=$('#cat').value;
-  $('#newCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k==='custom'?' selected':''}>${esc(v)}</option>`).join('');
+async function phraseChange(local,remoteOp){
+  if(sb&&member){
+    if(!navigator.onLine){toast('Connect to the internet to change the shared list.');return false}
+    local();savePhrases();renderAll();
+    try{await remoteOp()}catch(e){toast('Could not save the change: '+(e.message||e))}
+    await syncNow();return true;
+  }
+  local();savePhrases();renderAll();return true;
 }
-const recUI={btn:$('#recBtn'),lvl:$('#lvl'),time:$('#recTime'),done:r=>{pending=r;$('#review').hidden=false;$('#msg').textContent=qualityNote(r)}};
-const freeUI={btn:$('#fRec'),lvl:$('#fLvl'),time:$('#fTime'),done:r=>{fPending=r;$('#fReview').hidden=false;$('#fMsg').textContent=qualityNote(r);$('#fText').focus()}};
-function micError(e,el){el.textContent=e?.name==='NotAllowedError'?'Microphone permission was blocked. Allow it in the browser settings for this site.':'Could not start the microphone. Open this page from an https:// link.';const b=R.ui?.btn||recUI.btn;[recUI.btn,freeUI.btn].forEach(x=>{x.classList.remove('busy','live');x.textContent='Record'})}
-function toggle(ui,msgEl){if(R.on){stopRec();return}if(!cur&&ui===recUI)return;if(ui===recUI){pending=null;$('#review').hidden=true}else{fPending=null;$('#fReview').hidden=true}msgEl.textContent='';startRec(ui).catch(e=>micError(e,msgEl))}
-$('#recBtn').onclick=()=>toggle(recUI,$('#msg'));
-$('#play').onclick=()=>pending&&playBuf(wav16(pending.f32));
-$('#redo').onclick=()=>{pending=null;$('#review').hidden=true;$('#msg').textContent='';$('#recTime').textContent='0.0 s'};
-$('#editTxt').onclick=()=>{const t=$('#pedit');t.hidden=false;t.value=cur.text;t.focus()};
-$('#keep').onclick=async()=>{
-  if(!pending||!cur)return;const txt=$('#pedit').hidden?cur.text:$('#pedit').value;
-  if(!txt.trim()){$('#msg').textContent='Type what he said first.';return}
-  try{await saveClip(pending,txt,txt.trim()===cur.text?'prompt':'prompt-edited',cur.id,cur.cat)}catch{$('#msg').textContent='Could not save. The phone may be out of storage.';return}
-  const n=counts.get(cur.id)||0;hist.push(cur.id);
-  showPhrase(n<settings.takes?cur:pickNext(cur.id));
+
+/* ================= record tab ================= */
+function computeVisible(keep){
+  const fits=p=>chip==='all'||chip==='todo'||p.cat===chip;
+  const want=new Set(phrases.filter(p=>fits(p)&&(chip!=='todo'||takesOf(p.id)<settings.takes)).map(p=>p.id));
+  if(keep)for(const id of visible)if(phrases.some(p=>p.id===id&&fits(p)))want.add(id);
+  visible=phrases.filter(p=>want.has(p.id)).map(p=>p.id);
+}
+const byId=id=>phrases.find(p=>p.id===id);
+function nextNeeded(from){
+  const i=visible.indexOf(from),n=visible.length;
+  for(let k=1;k<=n;k++){const id=visible[(i+k+n)%n];if(takesOf(id)<settings.takes)return id}
+  const any=phrases.find(p=>takesOf(p.id)<settings.takes);return any?any.id:null;
+}
+function renderChips(){
+  const todo=phrases.filter(p=>takesOf(p.id)<settings.takes).length;
+  const cats=Object.keys(CATS).filter(c=>phrases.some(p=>p.cat===c));
+  const items=[['todo',`To record (${todo})`],['all',`All (${phrases.length})`],...cats.map(c=>[c,`${SHORT[c]||c} (${phrases.filter(p=>p.cat===c).length})`])];
+  $('#chips').innerHTML=items.map(([k,l])=>`<button data-chip="${esc(k)}" class="${k===chip?'on':''}">${esc(l)}</button>`).join('');
+}
+function dots(id){const n=takesOf(id),t=settings.takes;let h='';for(let i=0;i<t;i++)h+=`<i class="${i<n?'on':''}"></i>`;return h+(n>t?`<span>+${n-t}</span>`:'')}
+function renderList(){
+  if(!visible.length){$('#plist').innerHTML=`<p class="empty">${chip==='todo'?'Every phrase has been recorded '+settings.takes+' times. Tap <b>All</b> for extra takes, or try Free talk.':'No phrases here yet. Add some in the Phrases tab.'}</p>`;return}
+  let h='',cat=null;
+  for(const id of visible){const p=byId(id);if(!p)continue;
+    if(chip==='todo'||chip==='all'){if(p.cat!==cat){cat=p.cat;h+=`<div class="grp">${esc(CATS[cat]||cat)}</div>`}}
+    h+=`<button class="prow${id===sel?' sel':''}${takesOf(id)>=settings.takes?' done':''}" data-id="${esc(id)}"><span class="t">${esc(p.text)}</span><span class="dots">${dots(id)}</span></button>`;
+  }
+  $('#plist').innerHTML=h;
+}
+function refreshRow(id,flash){
+  const el=document.querySelector(`.prow[data-id="${CSS.escape(id)}"]`);if(!el)return;
+  el.querySelector('.dots').innerHTML=dots(id);el.classList.toggle('done',takesOf(id)>=settings.takes);
+  if(flash){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+}
+function renderSheet(){
+  const p=byId(sel);
+  $('#shCat').textContent=p?(CATS[p.cat]||p.cat):'';
+  const n=p?takesOf(p.id):0;
+  $('#shCount').textContent=p?`${n} of ${settings.takes} recorded`:'';
+  $('#shText').textContent=p?p.text:(phrases.length?'All done for now':'No phrases yet');
+  $('#recBtn').disabled=!p&&!R.on;
+}
+function idleStatus(){$('#shStatus').innerHTML=esc(byId(sel)?(settings.auto?'Tap Record, then let him say it. It stops by itself.':'Tap Record, then tap Stop when he’s done.'):(phrases.length?'Pick any phrase for extra takes, or try Free talk.':'Add phrases in the Phrases tab.'))}
+function select(id,{scroll=false,keepStatus=false}={}){
+  const prev=sel;sel=id;
+  document.querySelector(`.prow[data-id="${CSS.escape(prev||'')}"]`)?.classList.remove('sel');
+  const el=document.querySelector(`.prow[data-id="${CSS.escape(id||'')}"]`);el?.classList.add('sel');
+  if(scroll&&el)el.scrollIntoView({block:'center',behavior:'smooth'});
+  renderSheet();if(!keepStatus)idleStatus();
+}
+const sheetUI={
+  state(s){const b=$('#recBtn');b.classList.toggle('live',s==='on');b.classList.toggle('wait',s==='wait'||s==='stopping');b.textContent=s==='on'?'Stop':s==='idle'?'Record':'…'},
+  level(v){$('#recBtn').style.setProperty('--lvl',v.toFixed(3))},
+  tick(s,heard){$('#shStatus').textContent=`${heard?'Hearing him':'Listening'}… ${s.toFixed(1)} s`},
+  done:r=>onPhraseRecorded(r)
 };
-$('#skip').onclick=()=>{if(R.on)return;if(cur)hist.push(cur.id);showPhrase(pickNext(cur?.id))};
-$('#prev').onclick=()=>{if(R.on)return;const id=hist.pop();const p=phrases.find(x=>x.id===id);if(p)showPhrase(p)};
-$('#cat').onchange=e=>{filter=e.target.value;showPhrase(pickNext(null))};
+async function onPhraseRecorded(r){
+  const p=byId(sel);if(!p)return;
+  if(tooWeak(r)){$('#shStatus').innerHTML='<span class="bad">Didn’t catch that.</span> Try again, a little closer.';return}
+  let m;try{m=await saveClip(r,p.text,'prompt',p.id,p.cat)}catch{$('#shStatus').innerHTML='<span class="bad">Could not save. The phone may be out of storage.</span>';return}
+  lastSaved={id:m.id,phraseId:p.id};
+  showSaved(levelNote(r));renderHeader();renderChips();refreshRow(p.id,true);renderSheet();
+  if(takesOf(p.id)>=settings.takes){
+    const id=m.id;setTimeout(()=>{if(!R.on&&lastSaved?.id===id){const nx=nextNeeded(p.id);if(nx)select(nx,{scroll:true,keepStatus:true});else{sel=null;renderSheet();renderList()}}},900);
+  }
+}
+function showSaved(note){
+  clearTimeout(statusT);
+  $('#shStatus').innerHTML=`<b>Saved ✓</b><button data-a="play">Play</button><button data-a="fix">Fix text</button><button data-a="undo">Undo</button>${note?`<span style="flex-basis:100%">${esc(note)}</span>`:''}`;
+  statusT=setTimeout(()=>{if(!R.on&&$('#shStatus').querySelector('[data-a=undo]'))idleStatus()},12000);
+}
+$('#shStatus').onclick=async e=>{
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a||!lastSaved)return;
+  if(a==='play')playClip(lastSaved.id);
+  if(a==='undo'){clearTimeout(statusT);const ls=lastSaved;lastSaved=null;await deleteClip(ls.id);renderHeader();renderChips();if(!visible.includes(ls.phraseId))computeVisible(true),renderList();select(ls.phraseId,{scroll:true});refreshRow(ls.phraseId);$('#shStatus').textContent='Removed. Record it again whenever you’re ready.'}
+  if(a==='fix'){clearTimeout(statusT);const c=allClips().get(lastSaved.id);$('#shStatus').innerHTML=`<div class="fixrow"><input id="fixIn" value="${esc(c?.text||'')}" aria-label="What he actually said"><button data-a="fixok" class="keep">Save</button></div>`;$('#fixIn').focus()}
+  if(a==='fixok'){const t=$('#fixIn').value.trim();if(!t)return;const p=byId(lastSaved.phraseId);await updateClip(lastSaved.id,{text:t,mode:p&&t===p.text?'prompt':'prompt-edited'});showSaved('Text updated.')}
+};
+$('#recBtn').onclick=()=>{
+  if(R.on){stopRec();return}
+  if(!byId(sel))return;
+  clearTimeout(statusT);lastSaved=null;
+  startRec(sheetUI,settings.auto).catch(e=>micError(e,m=>{$('#shStatus').innerHTML=`<span class="bad">${esc(m)}</span>`},sheetUI));
+};
+function step(d){if(R.on||!visible.length)return;const i=visible.indexOf(sel);const id=visible[i<0?0:(i+d+visible.length)%visible.length];select(id,{scroll:true})}
+$('#shPrev').onclick=()=>step(-1);$('#shNext').onclick=()=>step(1);
+$('#plist').onclick=e=>{const b=e.target.closest('.prow');if(!b||R.on)return;select(b.dataset.id)};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b||R.on)return;chip=b.dataset.chip;computeVisible(false);renderChips();renderList();
+  if(!visible.includes(sel)){const n=visible.find(id=>takesOf(id)<settings.takes)||visible[0]||null;select(n)}else select(sel,{scroll:true});
+  document.querySelector('#chips .on')?.scrollIntoView({inline:'nearest',block:'nearest'})};
+function micError(e,show,ui){ui.state('idle');ui.level(0);show(e?.name==='NotAllowedError'?'Microphone is blocked. Allow it for this app in the phone settings.':'Could not start the microphone.')}
 
-/* ---------- free talk ---------- */
-$('#fRec').onclick=()=>toggle(freeUI,$('#fMsg'));
+/* ================= free talk ================= */
+const freeUI={
+  state(s){const b=$('#fRec');b.classList.toggle('live',s==='on');b.classList.toggle('wait',s==='wait'||s==='stopping');b.textContent=s==='on'?'Stop':s==='idle'?'Record':'…'},
+  level(v){$('#fRec').style.setProperty('--lvl',v.toFixed(3))},
+  tick(s,heard){$('#fTime').textContent=`${heard?'Hearing him':'Listening'}… ${s.toFixed(1)} s`},
+  done(r){$('#fTime').textContent='Tap to start, tap again when he’s done';if(tooWeak(r)){$('#fMsg').textContent='Didn’t catch that. Try again, a little closer.';return}fPending=r;$('#fReview').hidden=false;$('#fMsg').textContent=levelNote(r);$('#fText').focus()}
+};
+$('#fRec').onclick=()=>{if(R.on){stopRec();return}fPending=null;$('#fReview').hidden=true;$('#fMsg').textContent='';startRec(freeUI,false).catch(e=>micError(e,m=>$('#fMsg').textContent=m,freeUI))};
 $('#fPlay').onclick=()=>fPending&&playBuf(wav16(fPending.f32));
-$('#fDrop').onclick=()=>{fPending=null;$('#fReview').hidden=true;$('#fText').value='';$('#fMsg').textContent='';$('#fTime').textContent='0.0 s'};
+$('#fDrop').onclick=()=>{fPending=null;$('#fReview').hidden=true;$('#fText').value='';$('#fMsg').textContent=''};
 $('#fSave').onclick=async()=>{
   const t=$('#fText').value;if(!fPending)return;if(!t.trim()){$('#fMsg').textContent='Type what he said first.';return}
   try{await saveClip(fPending,t,'free','','free')}catch{$('#fMsg').textContent='Could not save. The phone may be out of storage.';return}
-  $('#fDrop').onclick();$('#fMsg').textContent='Saved.';setTimeout(()=>{if($('#fMsg').textContent==='Saved.')$('#fMsg').textContent=''},2000);
+  $('#fDrop').onclick();renderHeader();toast('Saved');
 };
 
-/* ---------- phrase list ---------- */
-function renderPhrases(){
+/* ================= phrase manager ================= */
+let editing=null;
+function renderAdmin(){
+  $('#listNote').textContent=sb&&member?'Changes here are shared with the whole family. Swap in words he really uses: family names, favourite food, places.':'These are the prompts he’ll say. Swap in words he really uses: family names, favourite food, places, his own way of saying things.';
+  $('#newCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k==='custom'?' selected':''}>${esc(v)}</option>`).join('');
   const by={};for(const p of phrases)(by[p.cat]=by[p.cat]||[]).push(p);
-  $('#plist').innerHTML=Object.keys(CATS).filter(c=>by[c]).map(c=>`<h3>${esc(CATS[c])}</h3><ul class="plist">${by[c].map(p=>`<li><span class="t">${esc(p.text)}</span><span class="cnt">${counts.get(p.id)||0}×</span><button data-del="${esc(p.id)}">Remove</button></li>`).join('')}</ul>`).join('');
+  $('#alist').innerHTML=Object.keys(CATS).filter(c=>by[c]).map(c=>`<h3>${esc(CATS[c])}</h3><ul class="alist">${by[c].map(p=>p.id===editing
+    ?`<li><input id="editIn" value="${esc(p.text)}" aria-label="Phrase text"><button data-save="${esc(p.id)}" class="keep">Save</button></li>`
+    :`<li><span class="t">${esc(p.text)}</span><span class="cnt">${takesOf(p.id)}×</span><button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}">Remove</button></li>`).join('')}</ul>`).join('');
 }
-$('#plist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;twoStep(b,'Sure?',()=>{phrases=phrases.filter(p=>p.id!==b.dataset.del);savePhrases();renderPhrases();renderCatSelects();if(cur?.id===b.dataset.del)showPhrase(pickNext(null))})};
-function addPhrase(text,cat){text=text.trim();if(!text||phrases.some(p=>p.text===text))return false;phrases.push({id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,cat});return true}
-$('#addP').onclick=()=>{if(addPhrase($('#newP').value,$('#newCat').value)){$('#newP').value='';savePhrases();renderPhrases();renderCatSelects();if(!cur)showPhrase(pickNext(null))}};
+const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const maxSort=()=>phrases.reduce((a,p)=>Math.max(a,p.sort||0),0);
+$('#alist').onclick=async e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),sv=e.target.closest('[data-save]');
+  if(ed){editing=ed.dataset.edit;renderAdmin();$('#editIn').focus()}
+  if(sv){const id=sv.dataset.save,t=$('#editIn').value.trim();editing=null;if(!t){renderAdmin();return}
+    await phraseChange(()=>{const p=byId(id);if(p)p.text=t},async()=>okd(await sb.from('phrases').update({text:t,updated_at:new Date().toISOString()}).eq('id',id)))}
+  if(dl)twoStep(dl,'Sure?',async()=>{const id=dl.dataset.del;
+    await phraseChange(()=>{phrases=phrases.filter(p=>p.id!==id);visible=visible.filter(v=>v!==id);if(sel===id)sel=null},async()=>okd(await sb.from('phrases').update({active:false,updated_at:new Date().toISOString()}).eq('id',id)))})
+};
+async function addPhrases(lines,cat){
+  const have=new Set(phrases.map(p=>p.text));let s=maxSort();
+  const add=[...new Set(lines.map(l=>l.trim()).filter(l=>l&&!have.has(l)))].map(text=>({id:newId(),text,cat,sort:s+=10}));
+  if(!add.length)return 0;
+  await phraseChange(()=>{phrases.push(...add);computeVisible(true)},async()=>okd(await sb.from('phrases').upsert(add.map(p=>({...p,active:true})))));
+  return add.length;
+}
+$('#addP').onclick=async()=>{if(await addPhrases([$('#newP').value],$('#newCat').value)){$('#newP').value='';toast('Added')}};
 $('#newP').onkeydown=e=>{if(e.key==='Enter')$('#addP').onclick()};
-$('#addBulk').onclick=()=>{let n=0;for(const l of $('#bulk').value.split('\n'))if(addPhrase(l,$('#newCat').value))n++;if(n){$('#bulk').value='';savePhrases();renderPhrases();renderCatSelects()}};
-$('#restore').onclick=()=>{const have=new Set(phrases.map(p=>p.id));for(const p of starterList())if(!have.has(p.id))phrases.push(p);savePhrases();renderPhrases();renderCatSelects()};
+$('#addBulk').onclick=async()=>{const n=await addPhrases($('#bulk').value.split('\n'),$('#newCat').value);if(n){$('#bulk').value='';toast(`Added ${n}`)}};
+$('#restore').onclick=async()=>{const have=new Set(phrases.map(p=>p.id));const back=starterList().filter(p=>!have.has(p.id)).map((p)=>({...p,sort:parseInt(p.id.slice(1))*10}));
+  if(!back.length){toast('All starter phrases are already there.');return}
+  await phraseChange(()=>{phrases.push(...back);phrases.sort((a,b)=>(a.sort||0)-(b.sort||0));computeVisible(true)},async()=>okd(await sb.from('phrases').upsert(back.map(p=>({...p,active:true})))));toast(`Restored ${back.length}`)};
 
-/* ---------- export tab ---------- */
-function renderStats(){
-  const min=meta.reduce((a,m)=>a+m.dur,0)/60,nw=meta.filter(m=>!m.exported).length;
-  $('#stat').textContent=`${meta.length} clips · ${min.toFixed(1)} min recorded`;$('#statBar').style.width=Math.min(100,min/60*100)+'%';
-  $('#sClips').textContent=meta.length;$('#sMin').textContent=min.toFixed(1);$('#sNew').textContent=nw;
-  $('#expNew').textContent=`Export ${nw} new clip${nw===1?'':'s'} (.zip)`;
+/* ================= more tab ================= */
+function renderFam(){
+  const c=$('#famCard');if(!c)return;
+  if(!sb){c.innerHTML='<p>Recordings stay on this phone. Shared family recording isn’t set up yet.</p>';return}
+  if(!member){c.innerHTML='<p>This phone isn’t in the family group yet, so recordings stay here.</p><button class="main" id="famJoin">Join with family code</button>';return}
+  const w=meta.filter(m=>!m.synced).length;
+  const st={ok:`Everything is uploaded${lastSync?' ('+ago(new Date(lastSync).toISOString())+')':''}.`,up:'Uploading…',offline:`Offline. ${w} recording${w===1?'':'s'} will upload when the phone is back online.`,err:'Upload problem. It will keep retrying.',local:'Connecting…'}[syncState]||'';
+  c.innerHTML=`<p>Joined as <b>${esc(member.name)}</b>. ${esc(st)}</p>${syncState==='err'?`<p class="err">${esc(syncErr)}</p>`:''}<button id="famSync">Sync now</button>`;
 }
+$('#famCard').onclick=e=>{if(e.target.id==='famJoin')openJoin();if(e.target.id==='famSync')syncNow()};
 function renderClips(){
-  const list=[...meta].sort((a,b)=>a.created<b.created?1:-1);
-  $('#clips').innerHTML=list.slice(0,shown).map(m=>`<li class="clip"><span class="t">${esc(m.text)}<small>${m.mode==='free'?'Free talk':'Phrase'} · ${m.dur.toFixed(1)} s · ${new Date(m.created).toLocaleString()}${m.exported?' · exported':''}</small></span><button data-play="${esc(m.id)}">Play</button><button data-rm="${esc(m.id)}">Delete</button></li>`).join('')||'<li>No recordings yet.</li>';
+  const list=[...allClips().values()].sort((a,b)=>a.created_at<b.created_at?1:-1);
+  $('#clips').innerHTML=list.slice(0,shown).map(c=>`<li><span class="t">${esc(c.text)}${c.status==='bad'?'<span class="tag bad">bad take</span>':''}${c.waiting?'<span class="tag">waiting to upload</span>':''}<small>${c.mode==='free'?'Free talk':'Phrase'} · ${(+c.dur||0).toFixed(1)} s${c.recorder_name?' · '+esc(c.recorder_name):''} · ${esc(ago(c.created_at))}</small></span><button data-play="${esc(c.id)}">Play</button><button data-bad="${esc(c.id)}">${c.status==='bad'?'Good':'Bad'}</button><button data-rm="${esc(c.id)}">Delete</button></li>`).join('')||'<li>No recordings yet.</li>';
   $('#more').hidden=list.length<=shown;
+  const w=meta.filter(m=>!m.synced).length;
+  $('#wipeHelp').textContent=sb&&member?`Frees space on this phone. Uploaded recordings stay in the family store.${w?` ${w} not uploaded yet will be kept.`:''}`:'Deletes every recording on this phone. Make a backup zip first.';
+  $('#expHelp').textContent=sb&&member?'The family store already keeps everything. This makes an extra zip of what’s on this phone.':'Download this phone’s recordings as a zip: 16 kHz WAV clips plus a spreadsheet of what each one says. Do this after every session.';
 }
-$('#clips').onclick=async e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-rm]');if(p){const w=await getWav(p.dataset.play);if(w)playBuf(w)}if(d)twoStep(d,'Sure?',()=>delClip(d.dataset.rm))};
-$('#more').onclick=()=>{shown+=40;renderClips()};
-const csvQ=v=>`"${String(v).replace(/"/g,'""')}"`;
-async function exportClips(onlyNew,btn){
-  const list=meta.filter(m=>!onlyNew||!m.exported).sort((a,b)=>a.created<b.created?-1:1);
-  if(!list.length){$('#expMsg').textContent='Nothing new to export.';return}
+$('#clips').onclick=async e=>{
+  const p=e.target.closest('[data-play]'),b=e.target.closest('[data-bad]'),d=e.target.closest('[data-rm]');
+  if(p)playClip(p.dataset.play);
+  if(b){const c=allClips().get(b.dataset.bad);await updateClip(b.dataset.bad,{status:c?.status==='bad'?'ok':'bad'});renderClips();renderHeader();renderChips();renderList()}
+  if(d)twoStep(d,'Sure?',async()=>{await deleteClip(d.dataset.rm);renderClips();renderHeader();renderChips();renderList()});
+};
+$('#more').onclick=()=>{shown+=30;renderClips()};
+const csvQ=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+let lastZip=null;
+$('#expAll').onclick=async e=>{
+  const btn=e.currentTarget,list=[...meta].sort((a,b)=>a.created<b.created?-1:1);
+  if(!list.length){$('#expMsg').textContent='No recordings on this phone.';return}
   const old=btn.textContent;btn.disabled=true;
   try{
-    const enc=new TextEncoder(),files=[],rows=['file_name,transcription,mode,category,phrase_id,speaker,recorded_at,duration_s'];
-    for(let i=0;i<list.length;i++){
-      const m=list[i];btn.textContent=`Packing ${i+1} of ${list.length}…`;
-      const w=await getWav(m.id);if(!w)continue;
+    const enc=new TextEncoder(),files=[],rows=['file_name,transcription,mode,category,phrase_id,speaker,recorder,status,recorded_at,duration_s'];
+    for(let i=0;i<list.length;i++){const m=list[i];btn.textContent=`Packing ${i+1} of ${list.length}…`;const w=await getWav(m.id);if(!w)continue;
       files.push({name:m.file,data:new Uint8Array(w)});
-      rows.push([m.file,csvQ(m.text),m.mode,m.cat,m.phraseId,csvQ(m.speaker||settings.speaker),m.created,m.dur].join(','));
-    }
+      rows.push([m.file,csvQ(m.text),m.mode,m.cat,m.phraseId,csvQ(m.speaker||settings.speaker),csvQ(m.helper),m.status||'ok',m.created,m.dur].join(','))}
     files.push({name:'metadata.csv',data:enc.encode(rows.join('\n')+'\n')});
-    files.push({name:'README.txt',data:enc.encode('Speech recordings for fine-tuning a speech-recognition model.\naudio/ : 16 kHz mono 16-bit WAV clips\nmetadata.csv : file_name + transcription (Hugging Face "audiofolder" format)\nLoad with: datasets.load_dataset("audiofolder", data_dir="<unzipped folder>")\n')});
-    const zip=makeZip(files),stamp=new Date(),pad=n=>String(n).padStart(2,'0');
-    const name=`speech_${(settings.speaker||'speaker').replace(/[^\w-]+/g,'_')}_${stamp.getFullYear()}-${pad(stamp.getMonth()+1)}-${pad(stamp.getDate())}_${pad(stamp.getHours())}${pad(stamp.getMinutes())}_${list.length}clips.zip`;
+    files.push({name:'README.txt',data:enc.encode('Speech recordings for fine-tuning a speech-recognition model.\naudio/ : 16 kHz mono 16-bit WAV clips\nmetadata.csv : file_name + transcription (Hugging Face "audiofolder" format). Skip rows with status=bad.\n')});
+    const zip=makeZip(files),d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const name=`speech_${(settings.speaker||'speaker').replace(/[^\w-]+/g,'_')}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}_${list.length}clips.zip`;
     const dl=$('#expDl');if(dl.href)URL.revokeObjectURL(dl.href);dl.href=URL.createObjectURL(zip);dl.download=name;
     lastZip=new File([zip],name,{type:'application/zip'});
-    $('#expShare').hidden=!(navigator.canShare&&navigator.canShare({files:[lastZip]}));
-    $('#expReady').hidden=false;
+    $('#expShare').hidden=!(navigator.canShare&&navigator.canShare({files:[lastZip]}));$('#expReady').hidden=false;
     await txP(['clips'],t=>{for(const m of list){m.exported=true;t.objectStore('clips').put(m)}});
-    $('#expMsg').textContent=`Ready: ${name} (${(zip.size/1048576).toFixed(1)} MB). Send it to Google Drive, or download it.`;
-  }catch(err){$('#expMsg').textContent='Export failed: '+(err?.message||err)}
-  btn.disabled=false;btn.textContent=old;renderStats();renderClips();
-}
-let lastZip=null;
+    $('#expMsg').textContent=`Ready: ${name} (${(zip.size/1048576).toFixed(1)} MB).`;
+  }catch(err){$('#expMsg').textContent='Backup failed: '+(err?.message||err)}
+  btn.disabled=false;btn.textContent=old;
+};
 $('#expShare').onclick=()=>{if(lastZip)navigator.share({files:[lastZip],title:lastZip.name}).catch(()=>{})};
-$('#expNew').onclick=e=>exportClips(true,e.currentTarget);
-$('#expAll').onclick=e=>exportClips(false,e.currentTarget);
-$('#wipe').onclick=e=>twoStep(e.currentTarget,'Tap again to delete everything',async()=>{await txP(['clips','audio'],t=>{t.objectStore('clips').clear();t.objectStore('audio').clear()});meta=[];recount();renderStats();renderClips();renderPhrases();showPhrase(pickNext(null))});
+$('#wipe').onclick=e=>twoStep(e.currentTarget,'Tap again to confirm',async()=>{
+  const shared=sb&&member,drop=meta.filter(m=>!shared||m.synced);
+  await txP(['clips','audio'],t=>{for(const m of drop){t.objectStore('clips').delete(m.id);t.objectStore('audio').delete(m.id)}});
+  meta=meta.filter(m=>!drop.includes(m));recount();renderAll();toast(`Removed ${drop.length} from this phone`);
+});
+$('#helper').oninput=e=>{settings.helper=e.target.value.trim();saveSettings()};
 $('#spk').oninput=e=>{settings.speaker=e.target.value.trim();saveSettings()};
-$('#takes').onchange=e=>{settings.takes=Math.max(1,Math.min(6,+e.target.value||2));e.target.value=settings.takes;saveSettings();if(cur)showPhrase(cur)};
+$('#takes').onchange=e=>{settings.takes=Math.max(1,Math.min(6,+e.target.value||2));e.target.value=settings.takes;saveSettings();computeVisible(false);renderAll()};
+$('#sil').onchange=e=>{settings.silence=Math.max(1,Math.min(5,+e.target.value||2));e.target.value=settings.silence;saveSettings()};
 $('#restM').onchange=e=>{settings.rest=Math.max(5,Math.min(60,+e.target.value||15));e.target.value=settings.rest;saveSettings()};
+$('#auto').onchange=e=>{settings.auto=e.target.checked;saveSettings();if(!R.on)idleStatus()};
 
-/* ---------- tabs, session ---------- */
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(R.on)stopRec();
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));
-  if(b.dataset.tab==='list')renderPhrases();if(b.dataset.tab==='lib')renderClips()};
+/* ================= header, join, tabs ================= */
+function renderHeader(){
+  const all=[...allClips().values()].filter(c=>c.status!=='bad'),min=all.reduce((a,c)=>a+(+c.dur||0),0)/60;
+  $('#stat').textContent=`${all.length} clips · ${min.toFixed(1)} min`;$('#statBar').style.width=Math.min(100,min/60*100)+'%';
+}
+function renderPill(){
+  const p=$('#pill'),w=meta.filter(m=>!m.synced).length;let cls='',t='This phone';
+  if(sb&&!member){cls='join';t='Join family'}
+  else if(sb&&member){({ok:()=>{cls='ok';t=w?`${w} to upload`:'Synced'},up:()=>{cls='up';t=`Uploading ${syncErr}…`},offline:()=>{cls='up';t=w?`Offline · ${w} waiting`:'Offline'},err:()=>{cls='err';t='Sync problem'},local:()=>{cls='up';t='Connecting…'}}[syncState]||(()=>{}))()}
+  p.className='pill '+cls;$('#pillTxt').textContent=t;
+}
+$('#pill').onclick=()=>{if(sb&&!member)openJoin();else if(sb&&member){syncNow();showTab('more')}else showTab('more')};
+function openJoin(){$('#join').hidden=false;$('#joinName').value=member?.name||settings.helper||'';const q=new URLSearchParams(location.search).get('join')||lsGet('sa_joincode','');if(q)$('#joinCode').value=q;setTimeout(()=>($('#joinName').value?$('#joinCode'):$('#joinName')).focus(),50)}
+$('#joinGo').onclick=async()=>{
+  const name=$('#joinName').value.trim(),code=$('#joinCode').value.trim();
+  if(!name){$('#joinMsg').textContent='Type your name.';return}if(!code){$('#joinMsg').textContent='Type the family code.';return}
+  const b=$('#joinGo');b.disabled=true;b.textContent='Joining…';$('#joinMsg').textContent='';
+  try{if(await joinFamily(name,code)){$('#join').hidden=true;toast(`Welcome, ${name}`);$('#helper').value=name;renderAll();syncNow()}else $('#joinMsg').textContent='That code didn’t match. Check it and try again.'}
+  catch(e){$('#joinMsg').textContent=navigator.onLine?'Could not join: '+(e.message||e):'You’re offline. Connect to the internet to join.'}
+  b.disabled=false;b.textContent='Join';
+};
+$('#joinSkip').onclick=()=>{lsSet('sa_localOnly',true);$('#join').hidden=true;renderAll()};
+function showTab(t){
+  if(R.on)stopRec();
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
+  $('#sheet').hidden=t!=='rec';
+  if(t==='list')renderAdmin();if(t==='more'){renderFam();renderClips()}
+  scrollTo(0,0);
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
+function renderAll(){
+  renderHeader();renderPill();renderChips();renderList();renderSheet();
+  if($('#t-list').classList.contains('on'))renderAdmin();
+  if($('#t-more').classList.contains('on')){renderFam();renderClips()}
+}
+new ResizeObserver(()=>document.documentElement.style.setProperty('--sheetH',$('#sheet').offsetHeight+'px')).observe($('#sheet'));
+
+/* ================= session reminder, install, offline ================= */
 setInterval(()=>{
-  if(!sessStart){$('#sess').textContent='';return}
-  const m=Math.floor((Date.now()-sessStart)/60000);$('#sess').textContent=`Session ${m} min`;
+  if(!sessStart)return;const m=Math.floor((Date.now()-sessStart)/60000);
   if(m>=settings.rest&&Date.now()>snoozeTo&&!R.on){$('#restMin').textContent=m;$('#rest').hidden=false}
 },15000);
-$('#restBreak').onclick=()=>{sessStart=null;$('#rest').hidden=true;$('#sess').textContent=''};
+$('#restBreak').onclick=()=>{sessStart=null;$('#rest').hidden=true};
 $('#restGo').onclick=()=>{snoozeTo=Date.now()+5*60000;$('#rest').hidden=true};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&R.on)stopRec()});
-
-/* ---------- app install + offline ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(R.on)stopRec()}else scheduleSync(300)});
+addEventListener('online',()=>scheduleSync(300));
+addEventListener('offline',()=>{if(sb&&member)setSync('offline')});
+setInterval(()=>{if(!document.hidden)syncNow()},60000);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferredInstall=null;
-if(!standalone&&!lsGet('sa_installX',false)){
-  $('#install').hidden=false;
-  if(isIOS)$('#installTxt').innerHTML='Install this as an app first: tap <b>Share</b>, then <b>Add to Home Screen</b>. Record inside the app, because iPhone keeps the app’s recordings separate from Safari’s.';
-}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').hidden=false;$('#install').hidden=standalone});
+if(!standalone&&!lsGet('sa_installX',false)){$('#install').hidden=false;if(isIOS)$('#installTxt').innerHTML='Install this as an app first: tap <b>Share</b>, then <b>Add to Home Screen</b>. Record inside the app, because iPhone keeps the app’s recordings separate from Safari’s.'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').hidden=false});
 $('#installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;$('#install').hidden=true};
 $('#installX').onclick=()=>{lsSet('sa_installX',true);$('#install').hidden=true};
 addEventListener('appinstalled',()=>{$('#install').hidden=true});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-/* ---------- boot ---------- */
+/* ================= boot ================= */
 (async()=>{
   if(!window.isSecureContext)$('#secure').hidden=false;
-  $('#spk').value=settings.speaker;$('#takes').value=settings.takes;$('#restM').value=settings.rest;
-  try{db=await openDB();meta=await reqP(db.transaction('clips').objectStore('clips').getAll())}catch{$('#msg').textContent='This browser blocked storage, so recordings can’t be saved here.'}
-  recount();savePhrases();renderCatSelects();renderStats();showPhrase(pickNext(null));
+  const jq=new URLSearchParams(location.search).get('join');if(jq)lsSet('sa_joincode',jq);
+  $('#helper').value=settings.helper;$('#spk').value=settings.speaker;$('#takes').value=settings.takes;$('#sil').value=settings.silence;$('#restM').value=settings.rest;$('#auto').checked=settings.auto;
+  try{db=await openDB();meta=await reqP(db.transaction('clips').objectStore('clips').getAll());for(const m of meta){if(m.synced===undefined)m.synced=false;if(!m.status)m.status='ok'}}
+  catch{toast('This browser blocked storage, so recordings can’t be saved here.')}
+  if(sb&&member){try{const s=okd(await sb.auth.getSession());if(!s?.session){member=null;lsSet('sa_member',null)}}catch{}}
+  recount();savePhrases();computeVisible(false);renderAll();
+  select(visible.find(id=>takesOf(id)<settings.takes)||visible[0]||null);
+  if(sb&&!member&&!lsGet('sa_localOnly',false))openJoin();
+  if(sb&&member){setSync('local');syncNow()}
 })();
 }
 </script>
