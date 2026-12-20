@@ -1,0 +1,16 @@
+{
+  "name": "Voice recorder",
+  "short_name": "Recorder",
+  "description": "Records speech clips with their text, for training a personal speech-recognition model.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2d2340",
+  "theme_color": "#2d2340",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
