@@ -69,6 +69,13 @@ revoke all on function public.join_family(text, text) from public, anon;
 grant execute on function public.join_family(text, text) to authenticated;
 grant execute on function public.is_member() to authenticated;
 
+-- ---------- table access for signed-in app users (row security below still decides what they see) ----------
+revoke all on public.family_settings from anon, authenticated;
+revoke all on public.members, public.phrases, public.clips from anon;
+grant select on public.members to authenticated;
+grant select, insert, update on public.phrases to authenticated;
+grant select, insert, update, delete on public.clips to authenticated;
+
 -- ---------- row security: only family members can read or write ----------
 alter table public.family_settings enable row level security;   -- no policies: never readable through the app
 alter table public.members enable row level security;
