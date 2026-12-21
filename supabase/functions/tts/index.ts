@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
   if (!text) return json({ error: "empty" }, 400);
   if (text.length > 400) return json({ error: "too_long" }, 413);
   let voice = String(body.voice ?? Deno.env.get("TTS_VOICE") ?? "").trim();
-  if (voice && !/^fil-PH-[\w-]+$/.test(voice)) voice = "";
+  if (voice && !/^fil-PH-[\w-]+$/i.test(voice)) voice = "";
 
   // Already made? Serve the stored copy.
   const path = (await sha256(`${voice}\n${text}`)) + ".mp3";
