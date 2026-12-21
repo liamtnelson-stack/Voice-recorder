@@ -1,6 +1,6 @@
 // Offline support: the app's files are cached so the recorder opens without internet.
 // App files are fetched fresh when online (so updates show up), and the cached copy is used offline.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = ['./', './index.html', './config.js', './vendor/supabase-2.120.0.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

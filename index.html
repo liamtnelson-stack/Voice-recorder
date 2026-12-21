@@ -43,7 +43,7 @@ header h1{margin:0;font-size:20px;line-height:1.1}
 .sub{max-width:720px;margin:4px auto 0;font-size:14px;opacity:.85;display:flex;gap:10px;align-items:center}
 .sub .bar{flex:1;height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
 .sub .bar i{display:block;height:100%;width:0;background:#ffb4a8}
-nav{max-width:720px;margin:6px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav{max-width:720px;margin:6px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav button{border:0;border-radius:0;background:none;color:var(--bandInk);opacity:.7;font-weight:700;font-size:15px;border-bottom:4px solid transparent;padding:8px 4px;min-height:44px}
 nav button.on{opacity:1;border-bottom-color:#ffb4a8}
 </style>
@@ -51,6 +51,7 @@ nav button.on{opacity:1;border-bottom-color:#ffb4a8}
   <div class="row"><h1>Voice recorder</h1><button class="pill" id="pill"><i></i><span id="pillTxt">This phone</span></button></div>
   <div class="sub"><span id="stat">0 clips · 0 min</span><span class="bar"><i id="statBar"></i></span><span>60 min goal</span></div>
   <nav>
+    <button data-tab="speak">Speak</button>
     <button data-tab="rec" class="on">Record</button>
     <button data-tab="free">Free talk</button>
     <button data-tab="list">Phrases</button>
@@ -89,6 +90,41 @@ main{max-width:720px;margin:0 auto;padding:12px 16px 24px}
   <div class="banner" id="rest" hidden>He's been recording for <b id="restMin"></b> minutes. Tired speech is harder to learn from, so short sessions work best.
     <div class="btns"><button id="restBreak">Take a break</button><button id="restGo">Keep going</button></div>
   </div>
+
+<style>
+#t-speak{padding-bottom:24px}
+.said{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+#sayText{font-size:clamp(30px,8.5vw,48px);line-height:1.12;font-weight:700;overflow-wrap:anywhere}
+#sayText.hint{font-size:18px;font-weight:400;color:var(--mute)}
+#sayRaw{font-size:14px;color:var(--mute);min-height:1.2em}
+.sayAct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.sayAct .big{font-weight:700}
+.talk{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0 6px}
+.talk .rec{width:124px;height:124px;font-size:22px}
+#sayStatus{min-height:1.5em;text-align:center;color:var(--mute);font-size:15px}
+#sayStatus .bad{color:var(--rec);font-weight:700}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.board button{min-height:64px;font-size:17px;line-height:1.2;text-align:start;padding:10px 12px;border-radius:14px}
+.sayFix{display:flex;gap:8px;margin-top:10px}
+</style>
+  <section id="t-speak" class="tab">
+    <div class="said" aria-live="polite">
+      <div id="sayText" class="hint">Tap a phrase below to show it big and say it out loud.</div>
+      <div id="sayRaw"></div>
+    </div>
+    <div class="sayAct" id="sayAct" hidden>
+      <button id="sayAloud" class="big main">Say it</button>
+      <button id="sayOk" class="keep">Right ✓</button>
+      <button id="sayFixBtn">Fix</button>
+    </div>
+    <div class="sayFix" id="sayFix" hidden><input id="sayFixIn" aria-label="What he meant"><button id="sayFixSave" class="keep">Save</button></div>
+    <div class="talk" id="talkBox">
+      <button id="talkBtn" class="rec">Talk</button>
+    </div>
+    <p id="sayStatus"></p>
+    <div class="chips" id="sChips"></div>
+    <div class="board" id="board"></div>
+  </section>
 
   <section id="t-rec" class="tab on">
     <div class="chips" id="chips"></div>
@@ -205,6 +241,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <div><label for="restM">Break reminder (minutes)</label><input id="restM" type="number" min="5" max="60" inputmode="numeric"></div>
     </div>
     <label class="tgl"><input type="checkbox" id="auto"> Stop recording by itself when he stops talking</label>
+    <label class="tgl"><input type="checkbox" id="speakAuto"> Speak mode: read what he said out loud automatically</label>
 
     <h2>Recent recordings</h2>
     <ul class="alist" id="clips"></ul>
@@ -287,7 +324,7 @@ const okd=r=>{if(r.error)throw r.error;return r.data};
 /* ================= state ================= */
 let db,meta=[],phrases=lsGet('sa_phrases',null)||starterList(),remote=new Map(),counts=new Map();
 let sel=null,chip='todo',visible=[],lastSaved=null,statusT=0,shown=30,sessStart=null,snoozeTo=0,fPending=null;
-const settings=Object.assign({speaker:'',helper:'',takes:2,rest:15,auto:true,silence:2},lsGet('sa_settings',{}));
+const settings=Object.assign({speaker:'',helper:'',takes:2,rest:15,auto:true,silence:2,speakAuto:false},lsGet('sa_settings',{}));
 const savePhrases=()=>lsSet('sa_phrases',phrases);
 const saveSettings=()=>lsSet('sa_settings',settings);
 const takesOf=id=>counts.get(id)||0;
@@ -576,6 +613,63 @@ $('#chips').onclick=e=>{const b=e.target.closest('[data-chip]');if(!b||R.on)retu
   document.querySelector('#chips .on')?.scrollIntoView({inline:'nearest',block:'nearest'})};
 function micError(e,show,ui){ui.state('idle');ui.level(0);show(e?.name==='NotAllowedError'?'Microphone is blocked. Allow it for this app in the phone settings.':'Could not start the microphone.')}
 
+/* ================= speak mode ================= */
+const normText=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/-/g,' ').replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(a.length<b.length)[a,b]=[b,a];let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur.push(Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]!==b[j-1])));prev=cur}return prev[b.length]}
+function snapPhrase(text){const t=normText(text);let best=null,score=0;for(const p of phrases){const q=normText(p.text);const s=(!t&&!q)?1:1-lev(t,q)/Math.max(t.length,q.length,1);if(s>score){best=p;score=s}}return score>=0.75?best:null}
+let heard=null,sChip=lsGet('sa_schip','needs');
+function pickVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^(fil|tl)/i.test(v.lang))||null}catch{return null}}
+function sayAloud(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='fil-PH';u.rate=.95;speechSynthesis.speak(u)}catch{toast('This phone can’t read text aloud.')}}
+function showSaid(text,raw){const t=$('#sayText');t.classList.toggle('hint',!text);t.textContent=text||'Tap a phrase below to show it big and say it out loud.';$('#sayRaw').textContent=raw||'';$('#sayFix').hidden=true}
+function renderBoard(){
+  const cats=Object.keys(CATS).filter(c=>phrases.some(p=>p.cat===c));if(!cats.includes(sChip))sChip=cats[0]||'needs';
+  $('#sChips').innerHTML=cats.map(c=>`<button data-s="${esc(c)}" class="${c===sChip?'on':''}">${esc(SHORT[c]||c)}</button>`).join('');
+  $('#board').innerHTML=phrases.filter(p=>p.cat===sChip).map(p=>`<button data-p="${esc(p.id)}">${esc(p.text)}</button>`).join('');
+  const live=!!(sb&&member&&CFG.speak);
+  $('#talkBox').hidden=!live;
+  if(!live&&!$('#sayStatus').dataset.busy)$('#sayStatus').textContent=sb&&member?'Talking-to-text turns on once his speech model is trained. Until then, use the phrases below.':CFG.speak?'Join the family group (More tab) to use talking-to-text.':'Talking-to-text turns on once his speech model is trained. Until then, use the phrases below.';
+}
+$('#sChips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sChip=b.dataset.s;lsSet('sa_schip',sChip);renderBoard()};
+$('#board').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=byId(b.dataset.p);if(!p)return;heard=null;showSaid(p.text,'');$('#sayAct').hidden=false;$('#sayOk').hidden=true;$('#sayFixBtn').hidden=true;sayAloud(p.text);scrollTo({top:0,behavior:'smooth'})};
+$('#sayAloud').onclick=()=>{const t=$('#sayText').textContent;if(t&&!$('#sayText').classList.contains('hint'))sayAloud(t)};
+const speakUI={
+  state(s){const b=$('#talkBtn');b.classList.toggle('live',s==='on');b.classList.toggle('wait',s==='wait'||s==='stopping');b.textContent=s==='on'?'Stop':s==='idle'?'Talk':'…'},
+  level(v){$('#talkBtn').style.setProperty('--lvl',v.toFixed(3))},
+  tick(s,h){$('#sayStatus').textContent=`${h?'Hearing you':'Listening'}… ${s.toFixed(1)} s`},
+  done:r=>onSpoken(r)
+};
+async function onSpoken(r){
+  const st=$('#sayStatus');
+  if(tooWeak(r)){st.innerHTML='<span class="bad">Didn’t catch that.</span> Try again, a little closer.';return}
+  if(!navigator.onLine){st.innerHTML='<span class="bad">Needs internet to understand speech.</span>';return}
+  st.textContent='Understanding…';st.dataset.busy=1;
+  let text=null,err=null;
+  try{
+    const res=await sb.functions.invoke('transcribe',{body:new Blob([wav16(r.f32)],{type:'audio/wav'})});
+    if(res.error){let body={};try{body=await res.error.context.json()}catch{}err=body.error||('http_'+(res.error.context?.status||''))}
+    else text=(res.data&&res.data.text)||'';
+  }catch(e){err='network'}
+  delete st.dataset.busy;
+  if(err){st.innerHTML=`<span class="bad">${esc({warming_up:'The speech model is waking up. Try again in about a minute.',not_member:'Join the family group first (More tab).',not_configured:'The speech model isn’t connected yet.',http_404:'The speech model isn’t connected yet.',network:'Couldn’t reach the speech model. Check the internet.'}[err]||'Something went wrong understanding that. Try again.')}</span>`;return}
+  if(!text){st.textContent='Couldn’t make out any words. Try again.';return}
+  const p=snapPhrase(text);
+  heard={r,raw:text,phraseId:p?.id||'',cat:p?.cat||'speak',shown:p?p.text:text};
+  showSaid(heard.shown,p&&normText(p.text)!==normText(text)?`heard: “${text}”`:'');
+  $('#sayAct').hidden=false;$('#sayOk').hidden=false;$('#sayFixBtn').hidden=false;
+  st.textContent='Is that right? Tap Right ✓ or Fix. It helps the model learn.';
+  if(settings.speakAuto)sayAloud(heard.shown);
+}
+$('#talkBtn').onclick=()=>{if(R.on){stopRec();return}heard=null;$('#sayAct').hidden=true;startRec(speakUI,true).catch(e=>micError(e,m=>{$('#sayStatus').innerHTML=`<span class="bad">${esc(m)}</span>`},speakUI))};
+async function keepHeard(text,mode){
+  const h=heard;if(!h)return;heard=null;
+  const p=phrases.find(x=>normText(x.text)===normText(text));
+  try{await saveClip(h.r,text,mode,p?.id||'',p?.cat||'speak');renderHeader();toast('Thanks, that helps it learn.')}catch{toast('Could not save. The phone may be out of storage.')}
+  $('#sayOk').hidden=true;$('#sayFixBtn').hidden=true;$('#sayFix').hidden=true;$('#sayStatus').textContent='';
+}
+$('#sayOk').onclick=()=>heard&&keepHeard(heard.shown,'speak-ok');
+$('#sayFixBtn').onclick=()=>{if(!heard)return;$('#sayFix').hidden=false;$('#sayFixIn').value=heard.shown;$('#sayFixIn').focus()};
+$('#sayFixSave').onclick=()=>{const t=$('#sayFixIn').value.trim();if(!t||!heard)return;showSaid(t,'');keepHeard(t,'speak-fixed')};
+
 /* ================= free talk ================= */
 const freeUI={
   state(s){const b=$('#fRec');b.classList.toggle('live',s==='on');b.classList.toggle('wait',s==='wait'||s==='stopping');b.textContent=s==='on'?'Stop':s==='idle'?'Record':'…'},
@@ -686,6 +780,7 @@ $('#takes').onchange=e=>{settings.takes=Math.max(1,Math.min(6,+e.target.value||2
 $('#sil').onchange=e=>{settings.silence=Math.max(1,Math.min(5,+e.target.value||2));e.target.value=settings.silence;saveSettings()};
 $('#restM').onchange=e=>{settings.rest=Math.max(5,Math.min(60,+e.target.value||15));e.target.value=settings.rest;saveSettings()};
 $('#auto').onchange=e=>{settings.auto=e.target.checked;saveSettings();if(!R.on)idleStatus()};
+$('#speakAuto').onchange=e=>{settings.speakAuto=e.target.checked;saveSettings()};
 
 /* ================= header, join, tabs ================= */
 function renderHeader(){
@@ -714,14 +809,15 @@ function showTab(t){
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
   $('#sheet').hidden=t!=='rec';
-  if(t==='list')renderAdmin();if(t==='more'){renderFam();renderClips()}
-  scrollTo(0,0);
+  if(t==='list')renderAdmin();if(t==='more'){renderFam();renderClips()}if(t==='speak')renderBoard();
+  lsSet('sa_tab',t);scrollTo(0,0);
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 function renderAll(){
   renderHeader();renderPill();renderChips();renderList();renderSheet();
   if($('#t-list').classList.contains('on'))renderAdmin();
   if($('#t-more').classList.contains('on')){renderFam();renderClips()}
+  if($('#t-speak').classList.contains('on'))renderBoard();
 }
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sheetH',$('#sheet').offsetHeight+'px')).observe($('#sheet'));
 
@@ -750,12 +846,13 @@ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWor
 (async()=>{
   if(!window.isSecureContext)$('#secure').hidden=false;
   const jq=new URLSearchParams(location.search).get('join');if(jq)lsSet('sa_joincode',jq);
-  $('#helper').value=settings.helper;$('#spk').value=settings.speaker;$('#takes').value=settings.takes;$('#sil').value=settings.silence;$('#restM').value=settings.rest;$('#auto').checked=settings.auto;
+  $('#helper').value=settings.helper;$('#spk').value=settings.speaker;$('#takes').value=settings.takes;$('#sil').value=settings.silence;$('#restM').value=settings.rest;$('#auto').checked=settings.auto;$('#speakAuto').checked=settings.speakAuto;
   try{db=await openDB();meta=await reqP(db.transaction('clips').objectStore('clips').getAll());for(const m of meta){if(m.synced===undefined)m.synced=false;if(!m.status)m.status='ok'}}
   catch{toast('This browser blocked storage, so recordings can’t be saved here.')}
   if(sb&&member){try{const s=okd(await sb.auth.getSession());if(!s?.session){member=null;lsSet('sa_member',null)}}catch{}}
   recount();savePhrases();computeVisible(false);renderAll();
   select(visible.find(id=>takesOf(id)<settings.takes)||visible[0]||null);
+  const lastTab=lsGet('sa_tab','rec');if(lastTab!=='rec')showTab(lastTab);
   if(sb&&!member&&!lsGet('sa_localOnly',false))openJoin();
   if(sb&&member){setSync('local');syncNow()}
 })();

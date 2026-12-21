@@ -4,6 +4,7 @@ A phone app (installable web app) for recording short speech clips with their te
 
 App: https://liamtnelson-stack.github.io/Voice-recorder/ (Android: "Install app"; iPhone: Share → Add to Home Screen)
 
+- **Speak**: what he uses day to day. A board of phrases to tap (shown big and read aloud), and once his model is connected, a Talk button that turns his speech into text. Family confirm or fix each result, which becomes new training data.
 - **Record**: a list of phrases. Pick one, tap Record, he speaks, and recording stops by itself after a short silence. The clip is saved and linked to that phrase automatically (with Play / Fix text / Undo), then the app moves on to the next phrase that still needs takes.
 - **Free talk**: record natural speech, then type exactly what was said.
 - **Phrases**: edit the shared phrase list.
@@ -26,3 +27,15 @@ Each family member opens the app, types their name and the family code once, and
 - Backup zip: `audio/*.wav` + `metadata.csv` in Hugging Face `audiofolder` format. Skip `status=bad` rows when training.
 
 After changing app files, bump `VERSION` in `sw.js`.
+
+## Training his model
+
+Open the notebook in Colab: https://colab.research.google.com/github/liamtnelson-stack/Voice-recorder/blob/main/training/train_whisper.ipynb
+
+It downloads every good take, holds 10% back as a test, scores the base model, fine-tunes it on his voice (`BuzzASR/filipino`, a Filipino-tuned Whisper large-v3, on an A100; or `openai/whisper-small` on a free T4), scores it again on the same held-back clips, and saves the model to Google Drive (and optionally to a private Hugging Face repo). The Supabase **secret** key goes in Colab's Secrets panel only.
+
+## Connecting the model to Speak mode (after training)
+
+1. Host the trained model on a private endpoint (e.g. a Hugging Face Inference Endpoint for automatic speech recognition, scale-to-zero).
+2. Supabase → Edge Functions: deploy `supabase/functions/transcribe/index.ts` as `transcribe`, with secrets `ASR_URL` (endpoint URL) and `ASR_TOKEN` (its token). The function checks the caller is a family member before using the model.
+3. Set `speak: true` in `config.js`.

@@ -5,5 +5,7 @@
 // Both are safe to publish: row security only lets family members who joined with the family code read or write.
 window.SA_CONFIG = {
   url: 'https://ytbsikizorpwcrmnagmd.supabase.co',
-  key: 'sb_publishable_CI04sGEPBXtOl6vQbAtrLQ_1pLAWJFv'
+  key: 'sb_publishable_CI04sGEPBXtOl6vQbAtrLQ_1pLAWJFv',
+  // Turn on once his model is trained and the 'transcribe' function is deployed.
+  speak: false
 };
