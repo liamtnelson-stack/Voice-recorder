@@ -1,6 +1,6 @@
 // Offline support: the app's files are cached so the recorder opens without internet.
 // App files are fetched fresh when online (so updates show up), and the cached copy is used offline.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = ['./', './index.html', './config.js', './vendor/supabase-2.120.0.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
   // app files: network first, cache as fallback
   const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
-    fetch(req)
+    fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })   // always check for a newer copy
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); } return res; })
       .catch(() => caches.match(key, { ignoreSearch: true }))
   );
