@@ -9,6 +9,6 @@ window.SA_CONFIG = {
   // Turn on once his model is trained and the 'transcribe' function is deployed.
   speak: false,
   // Natural Filipino voice for the Speak tab: turn on once the 'tts' function is deployed.
-  tts: false,
+  tts: true,
   voice: ''   // a Google voice name such as 'fil-PH-Wavenet-A'; blank = Google's default Filipino voice
 };
