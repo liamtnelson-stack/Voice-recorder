@@ -122,6 +122,7 @@ main{max-width:720px;margin:0 auto;padding:12px 16px 24px}
       <button id="talkBtn" class="rec">Talk</button>
     </div>
     <p id="sayStatus"></p>
+    <p class="help" id="voicePrep" hidden style="font-size:14px;text-align:center"></p>
     <div class="chips" id="sChips"></div>
     <div class="board" id="board"></div>
   </section>
@@ -619,7 +620,50 @@ function lev(a,b){if(a.length<b.length)[a,b]=[b,a];let prev=Array.from({length:b
 function snapPhrase(text){const t=normText(text);let best=null,score=0;for(const p of phrases){const q=normText(p.text);const s=(!t&&!q)?1:1-lev(t,q)/Math.max(t.length,q.length,1);if(s>score){best=p;score=s}}return score>=0.75?best:null}
 let heard=null,sChip=lsGet('sa_schip','needs');
 function pickVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^(fil|tl)/i.test(v.lang))||null}catch{return null}}
-function sayAloud(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='fil-PH';u.rate=.95;speechSynthesis.speak(u)}catch{toast('This phone can’t read text aloud.')}}
+function phoneSay(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='fil-PH';u.rate=.95;speechSynthesis.speak(u)}catch{toast('This phone can’t read text aloud.')}}
+/* natural Filipino voice: made once by the 'tts' function, kept on the phone for offline use */
+const VOICE_CACHE='sa-voice-v1',voiceEl=new Audio();
+const cloudVoice=()=>!!(sb&&member&&CFG.tts&&CFG.url);
+const voiceKey=t=>'https://voice.invalid/'+encodeURIComponent((CFG.voice||'')+'\n'+t.trim());
+let silentUrl=null;
+function unlockAudio(){try{silentUrl=silentUrl||URL.createObjectURL(new Blob([wav16(new Float32Array(800))],{type:'audio/wav'}));voiceEl.src=silentUrl;voiceEl.play().catch(()=>{})}catch{}}
+async function voiceCache(){try{return await caches.open(VOICE_CACHE)}catch{return null}}
+async function cloudAudio(text,{cachedOnly=false}={}){
+  const key=voiceKey(text),c=await voiceCache();
+  const hit=c&&await c.match(key);if(hit)return await hit.blob();
+  if(cachedOnly||!navigator.onLine)return null;
+  const s=okd(await sb.auth.getSession()),tok=s?.session?.access_token;if(!tok)throw new Error('no_session');
+  const r=await fetch(CFG.url.replace(/\/$/,'')+'/functions/v1/tts',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({text:text.trim(),voice:CFG.voice||''})});
+  if(!r.ok)throw new Error('tts_'+r.status);
+  const b=await r.blob();if(b.size<200)throw new Error('tts_empty');
+  try{await c?.put(key,new Response(b,{headers:{'Content-Type':'audio/mpeg'}}))}catch{}
+  return b;
+}
+let voiceUrl=null,sayToken=0;
+async function sayAloud(text){
+  if(!cloudVoice())return phoneSay(text);
+  const my=++sayToken;unlockAudio();
+  try{
+    const b=await cloudAudio(text);if(my!==sayToken)return;
+    if(!b)return phoneSay(text);
+    if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));
+    voiceEl.src=voiceUrl;await voiceEl.play();
+  }catch{if(my===sayToken)phoneSay(text)}
+}
+let prepRunning=false;
+async function prepareVoices(){
+  if(prepRunning||!cloudVoice()||!navigator.onLine)return;prepRunning=true;
+  const el=$('#voicePrep'),list=[...phrases];let done=0,fails=0;
+  try{
+    const c=await voiceCache();const todo=[];
+    for(const p of list){if(c&&await c.match(voiceKey(p.text)))done++;else todo.push(p)}
+    for(const p of todo){
+      if(!navigator.onLine||fails>=3)break;
+      el.hidden=false;el.textContent=`Getting the Filipino voice ready for offline use… ${done}/${list.length}`;
+      try{await cloudAudio(p.text);done++}catch{fails++}
+    }
+  }finally{prepRunning=false;el.hidden=done>=list.length||!fails?true:false;if(fails)el.textContent='Some phrases will use the phone’s voice until there’s internet.'}
+}
 function showSaid(text,raw){const t=$('#sayText');t.classList.toggle('hint',!text);t.textContent=text||'Tap a phrase below to show it big and say it out loud.';$('#sayRaw').textContent=raw||'';$('#sayFix').hidden=true}
 function renderBoard(){
   const cats=Object.keys(CATS).filter(c=>phrases.some(p=>p.cat===c));if(!cats.includes(sChip))sChip=cats[0]||'needs';
@@ -809,7 +853,7 @@ function showTab(t){
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
   $('#sheet').hidden=t!=='rec';
-  if(t==='list')renderAdmin();if(t==='more'){renderFam();renderClips()}if(t==='speak')renderBoard();
+  if(t==='list')renderAdmin();if(t==='more'){renderFam();renderClips()}if(t==='speak'){renderBoard();setTimeout(prepareVoices,800)}
   lsSet('sa_tab',t);scrollTo(0,0);
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};

@@ -34,6 +34,15 @@ Open the notebook in Colab: https://colab.research.google.com/github/liamtnelson
 
 It downloads every good take, holds 10% back as a test, scores the base model, fine-tunes it on his voice (`BuzzASR/filipino`, a Filipino-tuned Whisper large-v3, on an A100; or `openai/whisper-small` on a free T4), scores it again on the same held-back clips, and saves the model to Google Drive (and optionally to a private Hugging Face repo). The Supabase **secret** key goes in Colab's Secrets panel only.
 
+## Natural Filipino voice (Speak tab)
+
+The Speak tab reads phrases aloud with Google's Filipino text-to-speech instead of the phone's own voice. Each phrase is generated once by the `tts` function, saved in the private `voice` bucket, and kept on each phone for offline use.
+
+1. Google Cloud: enable the **Cloud Text-to-Speech API** (needs billing turned on; the monthly free allowance covers this) and create an API key restricted to that API.
+2. Supabase SQL Editor: run `supabase/voice_setup.sql`.
+3. Supabase → Edge Functions: deploy `supabase/functions/tts/index.ts` as `tts`, and add the secret `GOOGLE_TTS_KEY`.
+4. Set `tts: true` in `config.js` (optionally `voice: 'fil-PH-…'` to pick a specific voice).
+
 ## Connecting the model to Speak mode (after training)
 
 1. Host the trained model on a private endpoint (e.g. a Hugging Face Inference Endpoint for automatic speech recognition, scale-to-zero).

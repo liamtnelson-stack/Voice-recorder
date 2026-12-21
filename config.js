@@ -7,5 +7,8 @@ window.SA_CONFIG = {
   url: 'https://ytbsikizorpwcrmnagmd.supabase.co',
   key: 'sb_publishable_CI04sGEPBXtOl6vQbAtrLQ_1pLAWJFv',
   // Turn on once his model is trained and the 'transcribe' function is deployed.
-  speak: false
+  speak: false,
+  // Natural Filipino voice for the Speak tab: turn on once the 'tts' function is deployed.
+  tts: false,
+  voice: ''   // a Google voice name such as 'fil-PH-Wavenet-A'; blank = Google's default Filipino voice
 };
