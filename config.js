@@ -10,5 +10,5 @@ window.SA_CONFIG = {
   speak: false,
   // Natural Filipino voice for the Speak tab: turn on once the 'tts' function is deployed.
   tts: true,
-  voice: ''   // a Google voice name such as 'fil-PH-Wavenet-A'; blank = Google's default Filipino voice
+  voice: 'fil-PH-Wavenet-D'   // a Google voice name such as 'fil-PH-Wavenet-A'; blank = Google's default Filipino voice
 };
