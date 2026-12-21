@@ -4,6 +4,6 @@
 //   key: the "publishable" (or "anon public") key
 // Both are safe to publish: row security only lets family members who joined with the family code read or write.
 window.SA_CONFIG = {
-  url: '',
-  key: ''
+  url: 'https://ytbsikizorpwcrmnagmd.supabase.co',
+  key: 'sb_publishable_CI04sGEPBXtOl6vQbAtrLQ_1pLAWJFv'
 };
